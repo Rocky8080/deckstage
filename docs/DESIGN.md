@@ -34,6 +34,21 @@ python3 tools/theme_contrast.py --index decks/sample-deck/index.html --warn-only
 
 `theme_contrast.py` 会逐屏、逐文字节点把六套预设主题注入页面再计算对比度；默认配色仍由 `design_audit.py` 检查。加 `--theme navy` 只看一套，`--json` 输出机器可读结果，`--warn-only` 只报告不阻断。
 
+## 放映验收
+
+`projection_audit.py` 在放映模式中逐页测量，舞台按留边模式适应窗口。主体占比按有主要文字或媒体的正文块覆盖高度计算，重叠区间只计一次。显示字号按播放器缩放与页内 CSS zoom 折算为窗口中的 CSS 像素。报告列出上下留白、字号偏小的文本位置及建议设计字号。
+
+```bash
+python3 tools/projection_audit.py --index decks/sample-deck/index.html --viewport 1200x675
+python3 tools/projection_audit.py --index decks/sample-deck/index.html --ratio 4:3 --viewport 900x675
+```
+
+- 默认窗口为 1200×675（16:9）或 900×675（4:3），正文目标为显示字号 ≥18 px，内容块覆盖正文高度 ≥70%。可用 `--min-font` 和 `--min-fill` 按场地及页型调整。
+- 标签、脚注、表头和备注具有各自的信息层级。可用 `data-projection-role="auxiliary"` 标识自定义辅助文字，或用 `data-projection-role="primary"` 将关键表头或标签纳入正文字号检查。
+- 标成 `cover` 或 `closing` 的封面、收尾页自动豁免主体占比。故意使用留白的内容页可加 `data-projection-fill-allow="具体理由"`，仍会核验正文显示字号。
+- 细查某页用 `--only s03,s15`。`--json` 保留每页测量值和全部问题，便于比较改版前后。发现问题时退出码为 1，`--warn-only` 可继续巡检。页面无法打开或页号无效时退出码为 2。
+- 主体偏小时先用余下空间放大关键信息。字号偏小时可调整列宽或拆页，再用同一窗口和画幅复跑验收与几何检查。
+
 ## 2. 硬规则
 
 ### 2.1 对比度
@@ -130,6 +145,8 @@ python3 tools/check_slides.py --index decks/sample-deck/index.html
 python3 tools/check_slides.py --index decks/sample-deck/index.html --ratio 4:3
 python3 tools/design_audit.py --index decks/sample-deck/index.html
 python3 tools/design_audit.py --index decks/sample-deck/index.html --ratio 4:3
+python3 tools/projection_audit.py --index decks/sample-deck/index.html
+python3 tools/projection_audit.py --index decks/sample-deck/index.html --ratio 4:3
 python3 tools/layout_audit.py --index decks/sample-deck/index.html
 python3 tools/frame.py audit "src-sample/slides/*.html"
 ```

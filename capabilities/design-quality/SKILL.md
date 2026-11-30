@@ -1,6 +1,6 @@
 ---
 name: design-quality
-description: 幻灯片/页面视觉质量与版式骨架——对比度、强调色面积、低对比水印、层级、留白、网格、收尾页，以及 17 个可复用页面骨架的选择与多样性检查。用户说"看不清/太淡/太花/颜色不搭/大色块/排版空/每页不饱满/每页长得都一样/Q&A 看不出来"，或要设计/改一份 deck 时加载。
+description: 幻灯片/页面视觉质量与版式骨架——放映字号和主体占比、对比度、强调色面积，以及 17 个可复用页面骨架的选择与多样性检查。用户说"看不清/太淡/太花/颜色不搭/大色块/排版空/每页不饱满/每页长得都一样/Q&A 看不出来"，或要设计/改一份 deck 时加载。
 whenToUse: 写或改幻灯片、封面、Q&A、收尾页、图表页；用户反馈"不好看、不清晰、太空、太满、颜色太像、色块太重、重点不突出、每页一个样"；或需要先选页面骨架、做交付前视觉检查时。
 ---
 
@@ -71,5 +71,13 @@ WCAG 2.1 · Dieter Rams · Massimo Vignelli · 瑞士国际主义排版 · 60-30
 node build.mjs --deck <slug>
 python3 tools/check_slides.py --index decks/<slug>/index.html
 python3 tools/design_audit.py --index decks/<slug>/index.html
+python3 tools/projection_audit.py --index decks/<slug>/index.html
+python3 tools/projection_audit.py --index decks/<slug>/index.html --ratio 4:3
 python3 tools/layout_audit.py --index decks/<slug>/index.html
 ```
+
+放映检查以实际播放窗口为准。已知会场窗口时使用 `--viewport` 指定宽高，用 `--only` 定位问题页，用 `--json` 保留前后实测值。
+
+- 主体占比偏低时，利用空出的上下空间放大正文、图表或表格行高。先排好主体，再检查标题、结论和辅助说明的层级。
+- 正文偏小时，按报告的建议字号及上下留白调整。空间紧张时先调整列宽、精简表达或拆页。字号按实际屏幕上的缩放验证。
+- 改版后用同一窗口和画幅复跑放映检查和 `check_slides.py`。封面、收尾和有意留白的页面规则见 [放映验收](../../docs/DESIGN.md#放映验收)。

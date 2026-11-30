@@ -47,6 +47,7 @@ python3 tools/frame.py lint "<要写的句子>"                 # 单句检查�
 node build.mjs --src src-sample --deck sample-deck     # 或对应 deck
 python3 tools/check_slides.py                # 版面：0 问题
 python3 tools/design_audit.py --index decks/<slug>/index.html   # 视觉：0 问题
+python3 tools/projection_audit.py --index decks/<slug>/index.html   # 放映窗口中的主体占比及显示字号
 python3 tools/layout_audit.py --index decks/<slug>/index.html    # 版式：骨架不单调
 python3 tools/frame.py audit "src/slides/*.html"   # 表达：P0 = 0
 python3 tools/hierarchy.py audit "src/slides/*.html"   # 结构：P0 = 0
@@ -110,6 +111,7 @@ python3 tools/design_audit.py --index decks/<slug>/index.html --ratio 4:3
 
 ```bash
 python3 tools/design_audit.py --index decks/<slug>/index.html --ratio 4:3
+python3 tools/projection_audit.py --index decks/<slug>/index.html --ratio 4:3
 python3 tools/layout_audit.py --index decks/<slug>/index.html
 ```
 

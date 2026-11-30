@@ -132,6 +132,7 @@ tools/                     全部工具链（见 docs/IMPORT.md、docs/ADMIN.md�
   frame.py                  表达检查与写作框架
   hierarchy.py              观点层级审查（每页断言 / 模块认领 / 重复合并 / 观点地图）
   design_audit.py            文字对比度与强调色面积检查
+  projection_audit.py        放映窗口中的主体占比及显示字号检查
   theme_contrast.py          六套预设配色下的逐主题文字对比度检查
   layout_audit.py            页面骨架覆盖与重复检查（版式多样性）
   export_audit.py            PPTX 背景与页数核验
@@ -152,6 +153,7 @@ python3 tools/test_deck.py                           # 对根 index.html 做放�
 python3 tools/test_admin_order.py                    # 后台首页排序 API（临时站点，不碰 data/）
 python3 tools/test_admin_ui.py                       # 后台排序面板交互（Chrome 无头）
 python3 tools/test_library_columns.py                # 首页 2/3/4 列切换（Chrome 无头）
+python3 tools/test_projection_audit.py              # 放映字号与版心占比回归
 python3 tools/frame.py audit "src-sample/slides/*.html"
 python3 tools/hierarchy.py audit "src-sample/slides/*.html"
 
@@ -159,6 +161,7 @@ python3 tools/hierarchy.py audit "src-sample/slides/*.html"
 python3 tools/check_slides.py --index decks/sample-deck/index.html
 python3 tools/design_audit.py --index decks/sample-deck/index.html
 python3 tools/design_audit.py --index decks/sample-deck/index.html --ratio 4:3
+python3 tools/projection_audit.py --index decks/sample-deck/index.html --warn-only
 python3 tools/theme_contrast.py --index decks/sample-deck/index.html --warn-only
 python3 tools/layout_audit.py --index decks/sample-deck/index.html
 python3 tools/export_audit.py --index decks/sample-deck/index.html
@@ -166,6 +169,8 @@ python3 tools/export_audit.py --index decks/sample-deck/index.html
 
 `theme_contrast.py` 检查 `C` 键切换的六套预设主题；默认配色仍由 `design_audit.py` 检查。
 预设主题会整体替换强调色，默认配色通过不代表每套主题都通过。
+
+按实际放映窗口调整 `projection_audit.py` 的 `--viewport`。报告列出主体占比、显示字号和待调整位置。详见 [放映验收](docs/DESIGN.md#放映验收)。
 
 ## 五、安全模型
 

@@ -131,7 +131,7 @@ python3 tools/layout_audit.py --index decks/<slug>/index.html --strict   # 违�
 2. 按第 3 节列「内容 → 骨架」清单，先过第 4 节的反单调指标。
 3. 复制骨架文件，替换**全部**文案；示例数字带「示例数据」标记的必须换掉。
 4. 每屏只留一个焦点；超容量就拆屏，不要缩字号硬塞。
-5. 跑四道检查：`node build.mjs`（写作 P0）、`check_slides.py`、`design_audit.py`（16:9 + 4:3）、`layout_audit.py`。
+5. 构建后检查写作、几何、对比度和骨架多样性，并用 `projection_audit.py` 在目标放映窗口复查主体比例及显示字号。详见 [放映验收](../../docs/DESIGN.md#放映验收)。
 6. 人工复核：遮住标题，这页还能看出结论吗？不能就回到写作门禁，而不是换个骨架。
 
 ## 6. 默认动效（骨架已内置，不要另写 JS）
@@ -163,6 +163,7 @@ python3 tools/serve_deck.py          # → http://127.0.0.1:8899/ 里的「版�
 python3 tools/check_slides.py --index decks/archetypes/index.html
 python3 tools/design_audit.py --index decks/archetypes/index.html
 python3 tools/design_audit.py --index decks/archetypes/index.html --ratio 4:3
+python3 tools/projection_audit.py --index decks/archetypes/index.html
 python3 tools/layout_audit.py --index decks/archetypes/index.html
 ```
 
