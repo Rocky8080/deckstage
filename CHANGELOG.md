@@ -4,6 +4,17 @@
 [语义化版本](https://semver.org/lang/zh-CN/)。deck 引擎与工具链整体作为版本单元，
 deck 内容（`decks/<slug>/`）不在版本范围内。
 
+## [1.8.2] - 2026-12-01
+
+### 修复
+
+- 缩略图、浏览器质检、命令行导出和性能探针统一使用 Playwright 管理的 Chromium。启动失败时直接返回原始错误，避免依次启动系统 Chrome 和 Edge 引发崩溃。
+- 受限的 macOS Codex 会话使用无头渲染兼容参数。安装脚本安装配套 Chromium，已有渲染器可通过 `DECKSTAGE_CHROMIUM_EXECUTABLE` 指定。
+
+### 新增
+
+- `projection_audit.py` 按实际放映窗口检查 16:9 和 4:3 的主体空间占比及显示字号，报告需要调整的页面和元素。
+
 ## [1.8.1] - 2026-11-28
 
 ### 新增
@@ -357,6 +368,7 @@ deck 内容（`decks/<slug>/`）不在版本范围内。
 - 质检：`check_slides.py` 溢出/截断/重叠体检、`test_deck.py` 放映交互自测。
 - 匿名示例 deck（`sample-deck`）与文档（AUTHORING / DECK_SPEC / IMPORT）。
 
+[1.8.2]: https://github.com/Rocky8080/deckstage/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/Rocky8080/deckstage/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/Rocky8080/deckstage/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/Rocky8080/deckstage/compare/v1.7.0...v1.7.1
