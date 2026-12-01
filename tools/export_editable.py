@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """tools/export_editable.py — 无头跑「浏览器内可编辑版」导出（A 路径）
 
-用 Playwright(本机 Chrome) 打开页面，执行 page.evaluate("window.deckExportPptx()")
+用 Playwright Chromium 打开页面，执行 page.evaluate("window.deckExportPptx()")
 并拦截浏览器下载，把 .pptx 存到指定位置。
 
 用法：

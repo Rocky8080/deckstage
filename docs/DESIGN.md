@@ -10,7 +10,7 @@
 
 ## 1. 先跑命令
 
-在仓库根目录构建示例，并启动展示台。视觉检查需要 Playwright 和 Chrome。
+在仓库根目录构建示例，并启动展示台。视觉检查使用 Playwright 管理的 Chromium。
 
 ```bash
 node build.mjs --src src-sample --deck sample-deck

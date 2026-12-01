@@ -5,7 +5,7 @@
 #   powershell -ExecutionPolicy Bypass -File install.ps1 -Check       # 只自检
 #   powershell -ExecutionPolicy Bypass -File install.ps1 -Agents codex,zcode
 #
-# 依赖：Node 18+、Python 3.9+（py -3 或 python）、Chrome 或 Edge（缩略图 / 质检）；
+# 依赖：Node 18+、Python 3.9+（py -3 或 python）、Playwright Chromium（缩略图 / 质检）；
 # PPTX 导入另需 LibreOffice（默认识别 C:\Program Files\LibreOffice，可用环境变量 SOFFICE 指定）。
 param(
     [switch]$NoDeps,
@@ -49,7 +49,10 @@ if ($NoDeps) {
 } else {
     Say "2/3 Python 工具链"
     & $Py[0] @PyArgs -m pip install -q -r requirements.txt
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     Write-Host "  requirements.txt 已安装"
+    & $Py[0] @PyArgs -m playwright install chromium
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
 Say "3/3 写作、结构与设计能力 -> AI 客户端"

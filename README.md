@@ -42,6 +42,7 @@ source .venv/bin/activate
 #    依赖已就绪，单独安装技能与规则：./install.sh --no-deps
 #    只装某个客户端：python3 tools/install_capability.py --agents codex,zcode --user
 #    只安装 Python 工具链：python3 -m pip install -r requirements.txt
+#    手动装好 Python 依赖后安装渲染器：python3 -m playwright install chromium
 
 # 1) 拼装示例 deck 并起展示台
 #    sample-deck 是 12 屏《使用说明》：安装 / 最佳实践 / 放映 / 配色 / 创作 / 导入 / 管理
@@ -59,11 +60,14 @@ node build.mjs --src src-archetypes --deck archetypes   # 17 个骨架的画廊�
 node build.mjs --src src-mine --deck my-deck
 ```
 
-运行需要 Node 18+、Python 3.9+。缩略图和浏览器质检需要 Chrome，PPTX 导入需要 LibreOffice。
+运行需要 Node 18+、Python 3.9+。缩略图、浏览器质检和命令行导出使用 Playwright 管理的 Chromium，
+安装脚本会下载对应版本。已有环境可执行 `python3 -m playwright install chromium` 补装。
+离线环境可将 `DECKSTAGE_CHROMIUM_EXECUTABLE` 设为兼容的 Chromium 可执行文件路径。
+PPTX 导入需要 LibreOffice。
 构建会尝试刷新缩略图和展示台。服务启动后可运行 `python3 tools/build_library.py --deck sample-deck` 重拍封面。
 
 **Windows**：用 `powershell -ExecutionPolicy Bypass -File install.ps1` 一键安装；工具链命令把 `python3` 换成 `py -3`。
-缩略图 / 质检优先用 Chrome，没有时自动回退 Edge；LibreOffice 默认识别 `C:\Program Files\LibreOffice`，
+LibreOffice 默认识别 `C:\Program Files\LibreOffice`，
 装在别处时设环境变量 `SOFFICE` 指向 soffice.exe。`frame` 全局命令装为 `%USERPROFILE%\.local\bin\frame.bat`。
 
 ### 使用图例
@@ -151,8 +155,8 @@ vendor/                    pptxgen.bundle.js（MIT，落盘锁定）
 node build.mjs --src src-sample --deck sample-deck
 python3 tools/test_deck.py                           # 对根 index.html 做放映交互自测
 python3 tools/test_admin_order.py                    # 后台首页排序 API（临时站点，不碰 data/）
-python3 tools/test_admin_ui.py                       # 后台排序面板交互（Chrome 无头）
-python3 tools/test_library_columns.py                # 首页 2/3/4 列切换（Chrome 无头）
+python3 tools/test_admin_ui.py                       # 后台排序面板交互（无头 Chromium）
+python3 tools/test_library_columns.py                # 首页 2/3/4 列切换（无头 Chromium）
 python3 tools/test_projection_audit.py              # 放映字号与版心占比回归
 python3 tools/frame.py audit "src-sample/slides/*.html"
 python3 tools/hierarchy.py audit "src-sample/slides/*.html"

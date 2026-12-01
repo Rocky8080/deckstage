@@ -10,11 +10,11 @@
 输出一行 JSON（导航时序、paint、LCP、长任务、每个资源的字节与耗时）。
 方法说明见 docs/PERFORMANCE.md。
 """
-import _platform  # noqa: F401  — Windows GBK 管道下的 stdout UTF-8 兜底（见 _platform.py）
 import argparse
 import json
 import sys
 
+import _platform
 from playwright.sync_api import sync_playwright
 
 # 在页面里挂 PerformanceObserver：LCP 与 longtask 都要在导航前注入才收得到
@@ -81,7 +81,7 @@ def main():
     a = ap.parse_args()
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(args=['--disable-dev-shm-usage'])
+        browser = _platform.launch_chromium(pw, args=['--disable-dev-shm-usage'])
         ctx = browser.new_context(viewport={'width': 1600, 'height': 900})
         ctx.add_init_script(INIT_JS)
         page = ctx.new_page()

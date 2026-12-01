@@ -5,7 +5,7 @@ test_library_columns.py — 展示台首页 2 / 3 / 4 列切换自测
 用法: python3 tools/test_library_columns.py
 退出码 0 = 全部通过
 
-在临时目录起独立服务（不碰本机 data/），用 Chrome 无头验证列数、记忆与响应式降级。
+在临时目录起独立服务（不碰本机 data/），用无头 Chromium 验证列数、记忆与响应式降级。
 """
 from __future__ import annotations
 

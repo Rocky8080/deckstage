@@ -5,7 +5,7 @@ test_admin_ui.py — 后台「首页排序」面板的浏览器交互自测（�
 用法: python3 tools/test_admin_ui.py
 退出码 0 = 全部通过
 
-和 test_admin_order.py 一样在临时目录起独立服务；需要 Chrome（playwright channel="chrome"）。
+和 test_admin_order.py 一样在临时目录起独立服务；需要 Playwright Chromium。
 """
 from __future__ import annotations
 

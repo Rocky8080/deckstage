@@ -49,6 +49,7 @@ else
   say "2/3 Python 工具链"
   python3 -m pip install -q -r requirements.txt
   echo "  ✓ requirements.txt 已安装"
+  python3 -m playwright install chromium
 fi
 
 say "3/3 写作、结构与设计能力 → AI 客户端（因果链 / 价值链 + 观点层级 + 设计质量）"

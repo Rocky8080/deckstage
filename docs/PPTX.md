@@ -4,7 +4,7 @@
 
 ## 检查页数和纯色背景
 
-在仓库根目录构建公开示例并启动服务。检查器需要 Playwright 和 Chrome。
+在仓库根目录构建公开示例并启动服务。检查器使用 Playwright 管理的 Chromium。
 
 ```bash
 node build.mjs --src src-sample --deck sample-deck

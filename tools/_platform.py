@@ -7,10 +7,9 @@ stdout，编码崩了等于门禁失效。其余是按需调用的函数：
 
   python_candidates()  依次探测的 Python 解释器（[[exe, arg...], ...]）
   find_soffice()       LibreOffice 可执行文件路径（找不到返回 None）
-  launch_chromium(pw)  playwright 启动浏览器：Chrome → Edge → 自带 chromium
+  launch_chromium(pw)  用 Playwright 管理的 Chromium 启动浏览器
   first_existing(...)  返回第一个存在的路径
 
-约定：所有解析都是「原值优先，找不到才走新分支」，macOS 行为不变。
 """
 import os
 import shutil
@@ -84,18 +83,17 @@ def find_soffice():
 
 
 def launch_chromium(pw, headless=True, **kwargs):
-    """playwright 启动浏览器：Chrome → Edge（Windows 常见只有 Edge）→ 自带 chromium。"""
-    last = None
-    for channel in ("chrome", "msedge"):
-        try:
-            return pw.chromium.launch(channel=channel, headless=headless, **kwargs)
-        except Exception as exc:  # 该 channel 的浏览器不存在 → 试下一个
-            last = exc
-    try:
-        sys.stderr.write("[platform] 未找到 Chrome / Edge，改用 playwright 自带 chromium（需先 playwright install）\n")
-        return pw.chromium.launch(headless=headless, **kwargs)
-    except Exception:
-        raise last
+    """启动 Playwright 管理的 Chromium，或使用显式指定的可执行文件。"""
+    executable = os.environ.get("DECKSTAGE_CHROMIUM_EXECUTABLE")
+    if executable:
+        kwargs.setdefault("executable_path", executable)
+
+    if headless and sys.platform == "darwin" and os.environ.get("CODEX_SANDBOX_NETWORK_DISABLED") == "1":
+        # 受限的 macOS Codex 会话里，让无头渲染使用进程内 GPU 和渲染器。
+        compat_args = ["--single-process", "--no-zygote", "--disable-gpu", "--in-process-gpu"]
+        kwargs["args"] = compat_args + (kwargs.get("args") or [])
+
+    return pw.chromium.launch(headless=headless, **kwargs)
 
 
 def first_existing(*paths):

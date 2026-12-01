@@ -80,7 +80,7 @@ admin / track / access 不受导入 API 的本机 Host 守卫影响（那道守�
 
 ```bash
 python3 tools/test_admin_order.py   # 排序 API → 首页 / decks.json 联动
-python3 tools/test_admin_ui.py      # 面板 ↑↓ / 拖动 / 恢复默认（Chrome 无头）
+python3 tools/test_admin_ui.py      # 面板 ↑↓ / 拖动 / 恢复默认（无头 Chromium）
 ```
 
 ## 数据文件（均在 `data/`，gitignore）
