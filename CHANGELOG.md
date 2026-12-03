@@ -4,6 +4,29 @@
 [语义化版本](https://semver.org/lang/zh-CN/)。deck 引擎与工具链整体作为版本单元，
 deck 内容（`decks/<slug>/`）不在版本范围内。
 
+## [1.9.1] - 2026-12-03
+
+### 修复
+
+- **深底页文字改固定浅色**：`.slide--dark` / `.title--light` / `.insight--light` 不再引用
+  `--paper`——玄墨主题会把 `--paper` 翻成深色，深底页的标题与正文最低掉到 1.13:1（暗上暗）。
+- **品牌芯片底改用更浅的 wash**：`.tag` 的背景从 `--green-tint` 改 `--green-wash`——
+  绿字在暖赭 / 青瓷主题的浅绿底上只有 4.3:1，达不到 4.5:1；同款配对的 deck 级芯片照此处理。
+- **`theme_contrast.py` 按真实放映机制注入主题**：与 `deck_themes` 一致，改为
+  `html[data-dtheme]` 变量块 + 同步设置属性。此前只注入 `:root`，两个后果：
+  依赖属性选择器的引擎修正规则在审计里永不生效（假阳性）；渐变 / 图片上的文字一律按
+  「压深色图」的最坏假设计算（误报放大）。修复后所有 deck 的主题审计结果才与真实放映一致。
+- 安装文案补齐第四套能力（插图）：`install.sh` 三处清单与安装器 docstring；
+  `--check` 结论行改按能力清单动态计数。
+
+### 验证
+
+- 匿名示例 deck 与维护者本机实际 deck：六套预设主题对比度均 0 问题；
+  版面 / 视觉检查（16:9 与 4:3）、插图门禁通过；放映交互自测 22/22。
+- 实际 deck（18 屏，含照片版画）用修复后引擎重建并导出：结构发现从 459 项降到 19 项
+  （14/18 屏通过，其余 4 屏为导出器既有的已知边界，与 v1.8.3 官方导出器行为一致）。
+- 全部已跟踪文件的隐私检查通过。
+
 ## [1.9.0] - 2026-12-03
 
 ### 新增
@@ -436,6 +459,7 @@ deck 内容（`decks/<slug>/`）不在版本范围内。
 - 质检：`check_slides.py` 溢出/截断/重叠体检、`test_deck.py` 放映交互自测。
 - 匿名示例 deck（`sample-deck`）与文档（AUTHORING / DECK_SPEC / IMPORT）。
 
+[1.9.1]: https://github.com/Rocky8080/deckstage/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/Rocky8080/deckstage/compare/v1.8.3...v1.9.0
 [1.8.3]: https://github.com/Rocky8080/deckstage/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/Rocky8080/deckstage/compare/v1.8.1...v1.8.2
