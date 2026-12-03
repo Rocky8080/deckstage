@@ -1,0 +1,30 @@
+<svg class="plate-svg" viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg" role="presentation" focusable="false">
+  <line class="p-hair" x1="96.0" y1="88.0" x2="150.0" y2="142.0" opacity=".55"/>
+  <line class="p-hair" x1="150.0" y1="142.0" x2="214.0" y2="96.0" opacity=".55"/>
+  <line class="p-hair" x1="214.0" y1="96.0" x2="262.0" y2="152.0" opacity=".55"/>
+  <line class="p-hair" x1="262.0" y1="152.0" x2="330.0" y2="110.0" opacity=".55"/>
+  <line class="p-hair" x1="330.0" y1="110.0" x2="352.0" y2="198.0" opacity=".55"/>
+  <line class="p-hair" x1="352.0" y1="198.0" x2="268.0" y2="232.0" opacity=".55"/>
+  <line class="p-hair" x1="268.0" y1="232.0" x2="180.0" y2="234.0" opacity=".55"/>
+  <line class="p-hair" x1="180.0" y1="234.0" x2="112.0" y2="196.0" opacity=".55"/>
+  <line class="p-hair" x1="112.0" y1="196.0" x2="210.0" y2="168.0" opacity=".55"/>
+  <line class="p-hair" x1="210.0" y1="168.0" x2="150.0" y2="142.0" opacity=".55"/>
+  <line class="p-hair" x1="210.0" y1="168.0" x2="262.0" y2="152.0" opacity=".55"/>
+  <line class="p-hair" x1="214.0" y1="96.0" x2="284.0" y2="116.0" opacity=".55"/>
+  <line class="p-hair" x1="284.0" y1="116.0" x2="330.0" y2="110.0" opacity=".55"/>
+  <line class="p-hair" x1="268.0" y1="232.0" x2="262.0" y2="152.0" opacity=".55"/>
+  <line class="p-hair" x1="304.0" y1="262.0" x2="268.0" y2="232.0" opacity=".55"/>
+  <circle class="p-dot" cx="96.0" cy="88.0" r="3.40"/>
+  <circle class="p-dot" cx="150.0" cy="142.0" r="2.20"/>
+  <circle class="p-dot" cx="214.0" cy="96.0" r="4.00"/>
+  <circle class="p-dot" cx="262.0" cy="152.0" r="2.60"/>
+  <circle class="p-dot" cx="330.0" cy="110.0" r="3.00"/>
+  <circle class="p-dot-accent" cx="352.0" cy="198.0" r="2.20"/>
+  <circle class="p-dot" cx="268.0" cy="232.0" r="4.20"/>
+  <circle class="p-dot" cx="180.0" cy="234.0" r="2.80"/>
+  <circle class="p-dot" cx="112.0" cy="196.0" r="2.00"/>
+  <circle class="p-dot" cx="210.0" cy="168.0" r="3.20"/>
+  <circle class="p-dot" cx="284.0" cy="116.0" r="2.40"/>
+  <circle class="p-dot" cx="304.0" cy="262.0" r="1.80"/>
+  <circle class="p-accent" cx="352" cy="198" r="9.5" opacity=".75"/>
+</svg>

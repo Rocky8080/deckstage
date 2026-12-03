@@ -87,7 +87,7 @@ L1 章节：<实践 / 论点> —— 结论句：<可反驳的一句>
 ## 安装与使用
 
 仓库内的 `AGENTS.md` 与构建检查随代码提供。`./install.sh` 会把本能力与 `causal-value-chain`、
-`design-quality` 三套技能装进本机**已检测到的所有 AI 客户端**，并把用户级「观点层级纪律」
+`design-quality`、`illustration` 四套技能装进本机**已检测到的所有 AI 客户端**，并把用户级「观点层级纪律」
 并入各客户端的规则文件；客户端目录与生效方式见
 [因果链 / 价值链能力包的安装说明](../causal-value-chain/README.md#安装与使用)。
 

@@ -113,6 +113,47 @@
 - PPTX 导出会自动补全懒加载的图片（导出取图优先读 `data-src`），不需要额外处理。
 - 细节与实测见 [PERFORMANCE.md](PERFORMANCE.md)。
 
+## 6.5 插图版画（空白处的补图）
+
+实拍图管「真的东西」，版画管「这页的结构 / 机制 / 气质」。版画是几何线稿，
+由 `tools/plate.py` 生成、`build.mjs` 内联，**不要手写 SVG、不要用图片素材冒充插画**。
+
+```html
+<figure class="plate act__plate" data-plate="field">
+  <div class="plate-art"></div>
+  <figcaption class="plate__cap">点阵越密，<b>投入越集中</b>，不是均匀花的。</figcaption>
+</figure>
+```
+
+- 先量：`python3 tools/blank_scan.py --index decks/<slug>/index.html`——空区 ≥2.5% 版心、
+  短边 ≥120px 才值得补；居中对称的大空是故意呼吸，给 `<section>` 加 `data-allow-blank` 放过。
+- 两种材料：讲结构 / 机制用版画（上面的 `data-plate`）；讲语境 / 情绪 / 质感用**照片版画**——
+  照片先跑 `tools/photo_plate.py`（`--aspect` / `--focus` / `--preset air|color|duo-ink|duo-warm|duo-sage|night` /
+  `--fade`）裁成目标画幅、压成双色调并加颗粒，再写进页面：
+  ```html
+  <figure class="plate plate--photo act__plate">
+    <div class="plate-art">
+      <img src="assets/plates/thread-quantity.jpg" alt="窗边木桌：摊开的笔记本、笔记本电脑和一杯咖啡"
+           width="620" height="282">
+    </div>
+    <figcaption class="plate__cap">看这里：<b>全部投入</b>，都在这张桌上。</figcaption>
+  </figure>
+  ```
+  照片 `alt` 必填（画面描述，不写结论）；封面/收尾的装饰照片 `alt=""`。图库照是 AI 示意图，
+  不写「实拍」，上线前换真实照片。
+- 选图：画幅先对上（横带 / 宽幅 / 方图 / 竖栏），再谈意思；目录与配方见
+  `capabilities/illustration/PLATES.md`。
+- 图注：证明什么 + 看这里（点 / 线 / 层 / 台阶 / 左 / 右 / 数字），≤40 字；
+  写「示意图」等于没写，`illustration_audit.py` 会拦。
+- 封面 / 收尾的纯呼吸位：`class="plate plate--ornament"` + `data-ornament`，不写图注
+  （构建成 `aria-hidden`），全篇最多两张。
+- 版画只给宽度、SVG 等比缩放；**不要**给 SVG 写死 width/height 或十六进制颜色。
+
+```bash
+python3 tools/illustration_audit.py --index decks/<slug>/index.html   # P0/P1 必须 0
+python3 tools/plate.py gallery                                        # 一览 10 张版画
+```
+
 ## 7. 文案纪律
 
 - `docs/SLIDE_SPEC.md` 里的文案**逐字使用**，不要改写、不要加自己的判断句、不要删减。

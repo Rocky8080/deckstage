@@ -1,0 +1,27 @@
+<svg class="plate-svg" viewBox="0 0 440 300" xmlns="http://www.w3.org/2000/svg" role="presentation" focusable="false">
+  <line class="p-hair" x1="40" y1="206" x2="400" y2="206"/>
+  <line class="p-hair" x1="40" y1="206" x2="40" y2="212"/>
+  <line class="p-hair" x1="400" y1="206" x2="400" y2="212"/>
+  <path class="p-line" d="M 204 206 A 16 16 0 0 1 236 206" opacity="0.46"/>
+  <path class="p-line" d="M 198 206 A 22 22 0 0 1 242 206" opacity="0.42"/>
+  <path class="p-line" d="M 192 206 A 28 28 0 0 1 248 206" opacity="0.38"/>
+  <path class="p-line" d="M 186 206 A 34 34 0 0 1 254 206" opacity="0.35"/>
+  <path class="p-line" d="M 180 206 A 40 40 0 0 1 260 206" opacity="0.31"/>
+  <path class="p-line" d="M 174 206 A 46 46 0 0 1 266 206" opacity="0.28"/>
+  <path class="p-line" d="M 168 206 A 52 52 0 0 1 272 206" opacity="0.25"/>
+  <path class="p-line" d="M 162 206 A 58 58 0 0 1 278 206" opacity="0.22"/>
+  <path class="p-line" d="M 156 206 A 64 64 0 0 1 284 206" opacity="0.19"/>
+  <path class="p-line" d="M 150 206 A 70 70 0 0 1 290 206" opacity="0.16"/>
+  <path class="p-line" d="M 144 206 A 76 76 0 0 1 296 206" opacity="0.14"/>
+  <path class="p-line" d="M 138 206 A 82 82 0 0 1 302 206" opacity="0.12"/>
+  <path class="p-line" d="M 132 206 A 88 88 0 0 1 308 206" opacity="0.09"/>
+  <path class="p-line" d="M 126 206 A 94 94 0 0 1 314 206" opacity="0.08"/>
+  <path class="p-line" d="M 120 206 A 100 100 0 0 1 320 206" opacity="0.06"/>
+  <path class="p-line" d="M 114 206 A 106 106 0 0 1 326 206" opacity="0.05"/>
+  <path class="p-line" d="M 108 206 A 112 112 0 0 1 332 206" opacity="0.04"/>
+  <line class="p-line" x1="40" y1="206" x2="400" y2="206"/>
+  <line class="p-hair" x1="124" y1="224" x2="316" y2="224" opacity="0.2"/>
+  <line class="p-hair" x1="152" y1="242" x2="288" y2="242" opacity="0.13"/>
+  <line class="p-hair" x1="180" y1="260" x2="260" y2="260" opacity="0.08"/>
+  <circle class="p-dot-accent" cx="220.0" cy="206.0" r="2.80"/>
+</svg>

@@ -60,6 +60,14 @@ CAPABILITIES = (
         "workspace_block": "README-AGENTS-workspace.md",
     },
     {
+        "name": "illustration",
+        "label": "插图",
+        "dir": REPO / "capabilities" / "illustration",
+        "required": ("SKILL.md", "PLATES.md"),
+        "user_block": None,
+        "workspace_block": None,
+    },
+    {
         "name": "design-quality",
         "label": "设计",
         "dir": REPO / "capabilities" / "design-quality",

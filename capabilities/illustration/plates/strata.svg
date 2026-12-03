@@ -1,0 +1,19 @@
+<svg class="plate-svg" viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg" role="presentation" focusable="false">
+  <line class="p-hair" x1="18" y1="18" x2="18" y2="196"/>
+  <path class="p-line" d="M 30 30 C 120 27.6 190 32.4 268 30 S 418 28.1 500 31.0" opacity=".9"/>
+  <line class="p-hair" x1="12" y1="30" x2="22" y2="30"/>
+  <path class="p-line" d="M 30 56 C 120 51.0 190 61.0 268 56 S 418 52.0 500 57.0"/>
+  <line class="p-hair" x1="12" y1="56" x2="22" y2="56"/>
+  <path class="p-line" d="M 30 80 C 120 76.6 190 83.4 268 80 S 418 77.3 500 81.0"/>
+  <line class="p-hair" x1="12" y1="80" x2="22" y2="80"/>
+  <path class="p-ribbon" d="M 30 106 C 120 100.0 190 112.0 268 106 S 418 101.2 500 107.0"/>
+  <path class="p-line-2" d="M 30 106 C 120 100.0 190 112.0 268 106 S 418 101.2 500 107.0"/>
+  <line class="p-hair" x1="12" y1="106" x2="22" y2="106"/>
+  <path class="p-line" d="M 30 132 C 120 128.0 190 136.0 268 132 S 418 128.8 500 133.0"/>
+  <line class="p-hair" x1="12" y1="132" x2="22" y2="132"/>
+  <path class="p-accent" d="M 30 158 C 120 152.6 190 163.4 268 158 S 418 153.7 500 159.0"/>
+  <line class="p-hair" x1="12" y1="158" x2="22" y2="158"/>
+  <path class="p-line" d="M 30 184 C 120 181.6 190 186.4 268 184 S 418 182.1 500 185.0" opacity=".9"/>
+  <line class="p-hair" x1="12" y1="184" x2="22" y2="184"/>
+  <circle class="p-dot-accent" cx="330.0" cy="80.0" r="2.60"/>
+</svg>

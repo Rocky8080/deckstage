@@ -174,6 +174,67 @@ const files = readdirSync(slideDir).filter(f => f.endsWith('.html')).sort();
 // 施工图（可选）：存在即校验，并拿到「文件 → 骨架」映射用于注入 data-arch
 const archMap = planGate(slideDir);
 
+/* ---------- 2b. 插图版画：把 <figure class="plate" data-plate="x"> 内联成 SVG ----------
+   版画源文件在 capabilities/illustration/plates/（python3 tools/plate.py build 生成），
+   这里只做两件事：校验名字，把空 .plate-art 换成 SVG，并补上无障碍标签。
+   未知版画名直接失败——空白里留一个洞，比没有插图更糟。 */
+const PLATES_DIR = join(ROOT, 'capabilities/illustration/plates');
+const PLATE_MANIFEST = (() => {
+  const manifestPath = join(PLATES_DIR, 'manifest.json');
+  if (!existsSync(manifestPath)) return null;
+  try { return JSON.parse(read(manifestPath)); } catch { return null; }
+})();
+const plateUse = new Map();
+let plateOrnaments = 0;
+
+function inlinePlates(markup, file) {
+  if (!markup.includes('data-plate=')) return markup;
+  if (!PLATE_MANIFEST) {
+    console.error('\n[plate] ✗ 缺 capabilities/illustration/plates/manifest.json');
+    console.error('  先跑：python3 tools/plate.py build\n');
+    process.exit(1);
+  }
+  const out = markup.replace(
+    /<figure\b([^>]*\bdata-plate="([a-z0-9-]+)"[^>]*)>([\s\S]*?)<\/figure>/g,
+    (whole, attrs, id, inner) => {
+      const meta = PLATE_MANIFEST[id];
+      if (!meta) {
+        console.error(`\n[plate] ✗ ${file}：不认识的版画 data-plate="${id}"`);
+        console.error(`  可选：${Object.keys(PLATE_MANIFEST).join(' · ')}`);
+        console.error('  清单与画风见 capabilities/illustration/PLATES.md\n');
+        process.exit(1);
+      }
+      if (!/class="plate-art"/.test(inner)) {
+        console.error(`\n[plate] ✗ ${file}：data-plate="${id}" 的 <figure> 里缺 <div class="plate-art"></div>`);
+        console.error('  版画只负责画，位置由 .plate-art 占位\n');
+        process.exit(1);
+      }
+      const svgPath = join(PLATES_DIR, meta.file);
+      if (!existsSync(svgPath)) {
+        console.error(`\n[plate] ✗ 缺 ${svgPath}：先跑 python3 tools/plate.py build\n`);
+        process.exit(1);
+      }
+      const alt = ((attrs.match(/\bdata-alt="([^"]+)"/) || [])[1] || `插图 · ${meta.cat} · ${meta.label}`)
+        .replace(/"/g, '&quot;');
+      // 装饰版画（封面/收尾的呼吸）不承担论证，标记 aria-hidden、不要求图注
+      const ornament = /\bdata-ornament\b/.test(attrs);
+      plateUse.set(id, (plateUse.get(id) || 0) + 1);
+      if (ornament) plateOrnaments += 1;
+      const art = ornament
+        ? `<div class="plate-art" aria-hidden="true">${read(svgPath).trim()}</div>`
+        : `<div class="plate-art" role="img" aria-label="${alt}">${read(svgPath).trim()}</div>`;
+      return `<figure${attrs}>` + inner.replace(/<div class="plate-art"[^>]*>\s*<\/div>/, art) + '</figure>';
+    });
+  // 名字带大写 / 下划线，或 data-plate 写在非 <figure> 上时，上面那条正则不会命中——
+  // 这种「没内联成」的占位必须失败，否则页面上会留一块看不见的洞。
+  if (/<div class="plate-art"[^>]*>\s*<\/div>/.test(out)) {
+    console.error(`\n[plate] ✗ ${file}：有 .plate-art 占位没被内联（数据属性没生效）`);
+    console.error('  名字只允许小写字母 / 数字 / 连字符，并且要写在 <figure ... data-plate="..."> 上\n');
+    process.exit(1);
+  }
+  return out;
+}
+
 // 按屏懒加载：首屏（第 1 张）之外的图片先留 1×1 占位，真实地址放 data-src，
 // 翻到该屏时由 src/js/deck.js 的 hydrateWindow() 补回。--inline 单文件版不做。
 const LAZY_IMAGES = process.argv.includes('--deck') && !process.argv.includes('--inline');
@@ -224,11 +285,16 @@ for (const f of files) {
   const idMatch = /<section[^>]*\bid="([^"]+)"/.exec(trimmed);
   if (!idMatch) {
     const n = files.indexOf(f) + 1;
-    slideMarkup.push(trimmed.replace('<section', `<section id="s${String(n).padStart(2, '0')}"`));
+    trimmed = trimmed.replace('<section', `<section id="s${String(n).padStart(2, '0')}"`);
     console.warn(`[build] ${f} 缺少 id，已自动补为 s${String(n).padStart(2, '0')}`);
-  } else {
-    slideMarkup.push(trimmed);
   }
+  slideMarkup.push(inlinePlates(trimmed, f));
+}
+if (plateUse.size) {
+  const total = [...plateUse.values()].reduce((a, b) => a + b, 0);
+  const detail = [...plateUse.entries()].map(([id, n]) => (n > 1 ? `${id}×${n}` : id)).join(' · ');
+  console.log(`[plate] ${total} 处插图 · ${plateUse.size} 张版画（${detail}）`
+    + (plateOrnaments ? ` · 装饰 ${plateOrnaments} 处` : ''));
 }
 
 /* ---------- 3. 组装 ---------- */

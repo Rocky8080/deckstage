@@ -18,6 +18,7 @@ PPTX export. Chinese UI, zero frontend build dependencies. License: Apache-2.0.
 |---|---|
 | **HTML 创作** | 一屏一个 HTML 文件，类名体系见 [docs/AUTHORING.md](docs/AUTHORING.md)；`reveal` 入场动效、数字滚动、演讲备注、导轨分章 |
 | **版式骨架** | 17 个可直接抄的页面骨架（12 结构 + 5 图示）+ 选型 / 反单调规则，见 [LAYOUTS.md](capabilities/design-quality/LAYOUTS.md)；画廊 `src-archetypes/`，多样性检查 `layout_audit.py` |
+| **插图补白** | 空白处补「替这页说话」的几何版画（概念 / 示意 / 风格 / 情绪）：`blank_scan.py` 量空区与画幅，`plate.py` 管理 10 张版画，`illustration_audit.py` 管图注锚点 / 压字 / 变形，见 [SKILL.md](capabilities/illustration/SKILL.md) |
 | **观点层级** | 一页一句断言 + 模块认领制：`hierarchy.py` 检查标题、孤儿模块、同页 / 跨页重复、章节结论页、页间接力与字数过载（H1–H10），规则见 [SKILL.md](capabilities/point-hierarchy/SKILL.md) |
 | **PPTX 导入** | 外部 PowerPoint 经六阶段 pipeline 自动转换（体检 → 字体 → 版式预修 → LibreOffice 渲染 → 补字层 → 组装），详见 [docs/IMPORT.md](docs/IMPORT.md) |
 | **展示台** | `library.html` 缩略图墙聚合所有 deck，右上角可切 2 / 3 / 4 列（记住在本机）；`serve_deck.py` 本地起服务后右上角可「＋ 导入 PPTX」（四步向导，仅限本机） |
@@ -29,12 +30,12 @@ PPTX export. Chinese UI, zero frontend build dependencies. License: Apache-2.0.
 
 `build.mjs` 使用 Node 标准库拼装，通过 Python 运行写作检查和缩略图工具。浏览器端依赖随仓库提供。
 
-v1.8.3 的变更详见 [发布日志](CHANGELOG.md#183---2026-12-03)。
+v1.9.0 的变更详见 [发布日志](CHANGELOG.md#190---2026-12-03)。
 
 ## 二、快速开始
 
 ```bash
-# 0) 安装 Python 工具链、把三套技能装进本机所有 AI 客户端、链出 frame 命令
+# 0) 安装 Python 工具链、把四套技能装进本机所有 AI 客户端、链出 frame 命令
 python3 -m venv .venv
 source .venv/bin/activate
 ./install.sh
@@ -45,7 +46,7 @@ source .venv/bin/activate
 #    手动装好 Python 依赖后安装渲染器：python3 -m playwright install chromium
 
 # 1) 拼装示例 deck 并起展示台
-#    sample-deck 是 12 屏《使用说明》：安装 / 最佳实践 / 放映 / 配色 / 创作 / 导入 / 管理
+#    sample-deck 是 12 屏《使用说明》：痛点 / 安装 / 最佳实践 / 导入 / 创作 / 总览 / 放映 / 配色 / 导出质检 / 管理
 node build.mjs --src src-sample --deck sample-deck
 python3 tools/serve_deck.py               # → http://127.0.0.1:8899/
 
@@ -76,7 +77,7 @@ LibreOffice 默认识别 `C:\Program Files\LibreOffice`，
 
 ![展示台首页](docs/img/library.jpg)
 
-**deck 放映**：示例 deck 第 3 屏「最佳实践」——顶部导轨分章、底部进度条与快捷键提示；
+**deck 放映**：示例 deck 第 4 屏「最佳实践」——顶部导轨分章、底部进度条与快捷键提示；
 按 `C` 或右下角「配色」按钮可整套换色，下图右为玄墨深色主题（详见 [docs/DECK_SPEC.md](docs/DECK_SPEC.md)）。
 
 ![deck 放映 · 最佳实践屏](docs/img/present.jpg)
@@ -85,9 +86,9 @@ LibreOffice 默认识别 `C:\Program Files\LibreOffice`，
 
 ## 二·五、最佳实践：让 AI 替你写 deck
 
-被验证最多的用法（示例 deck 第 3 屏是图文版）。安装也是一句话的事——把
+被验证最多的用法（示例 deck 第 4 屏是图文版）。安装也是一句话的事——把
 `https://github.com/Rocky8080/deckstage` 发给 AI 客户端，让它克隆、装依赖、起服务，
-浏览器能打开展示台就算完成（示例 deck 第 2 屏）；然后：
+浏览器能打开展示台就算完成（示例 deck 第 3 屏）；然后：
 
 1. **素材随手写**：一个简单的 Word / Markdown，文字 + 截图随手放，不用管排版；
 2. **一句话委托**：在 ZCode / WorkBuddy / DeepSeek Harness / Codex 等 AI 客户端里，
@@ -105,9 +106,40 @@ LibreOffice 默认识别 `C:\Program Files\LibreOffice`，
 17 个可直接抄的页面骨架：封面 / 目录 / 单观点 / 三并列 / 对照矩阵 / 过程链 / 阶梯 / 数据看板 / 分层架构 / 闭环 / 反例正例 / 收尾，以及基准柱状图 / 因果链桥 / 2×2 象限 / 时间轴 / 痛点对策。每个都带适用信号、容量上限和反例，选型与反单调规则见 [LAYOUTS.md](capabilities/design-quality/LAYOUTS.md)。
 
 ```bash
-node build.mjs --src src-archetypes --deck archetypes   # 12 屏画廊
+node build.mjs --src src-archetypes --deck archetypes   # 17 屏画廊
 python3 tools/layout_audit.py --index decks/<slug>/index.html   # 骨架种数 / 相邻重复
 ```
+
+## 二·七、插图版画库（v1.9.0）
+
+空白处补图不是补装饰，是补一句这页还没说出口的话。两种材料：
+
+- **版画（SVG）**：确定性几何（点阵 / 层线 / 台阶 / 纸页 / 墨 / 地平线），不带文字、不用图片素材、
+  不用渐变滤镜——能内联进单文件 deck、跟随 `C` 键主题翻色、导出 PPTX 也不掉链子。
+- **照片版画（JPEG）**：照片先按目标画幅裁切（可指定焦点），再走一层空气感调色
+  （默认 `air`：暖色单独降饱和 + 冷阴影 + 提亮），加细颗粒；10px 圆角、无边框、轻阴影——
+  适合讲语境与质感（桌面、天际线、静物、窗边的一杯）。
+
+```bash
+python3 tools/plate.py list                     # 10 张：概念 4 · 示意 3 · 风格 1 · 情绪 2
+python3 tools/plate.py gallery                   # 一览页 capabilities/illustration/gallery.html
+python3 tools/blank_scan.py --index decks/<slug>/index.html --overlay /tmp/blanks   # 量空区 + 红框截图
+python3 tools/photo_plate.py --list-presets                                        # 照片版画：裁切/双色调/颗粒
+python3 tools/illustration_audit.py --index decks/<slug>/index.html                 # 图注 / 压字 / 变形 / 照片 alt
+```
+
+页面里只写占位，`build.mjs` 负责内联与校验名字（写错直接构建失败，不会在页面上留一个洞）：
+
+```html
+<figure class="plate act__plate" data-plate="field">
+  <div class="plate-art"></div>
+  <figcaption class="plate__cap">点阵越密，<b>投入越集中</b>，不是均匀花的。</figcaption>
+</figure>
+```
+
+已验证的落位：三栏**三幕徽记**、循环页**右侧配角**、封面/收尾的**装饰呼吸**（不配图注，全篇 ≤ 2 张）。
+个人 AI 学习 deck 的实测：s02 三栏（窗边桌面 / 蓝调天际线 / 配方静物）+ s14 窗边冰咖啡，全部走 `air`（空气感）照片版画；封面留白不加照片。
+规则、反例与加新版画的流程见 [插图能力包](capabilities/illustration/SKILL.md)，目录与画幅见 [PLATES.md](capabilities/illustration/PLATES.md)。
 
 ## 三、目录
 
@@ -139,9 +171,13 @@ tools/                     全部工具链（见 docs/IMPORT.md、docs/ADMIN.md�
   projection_audit.py        放映窗口中的主体占比及显示字号检查
   theme_contrast.py          六套预设配色下的逐主题文字对比度检查
   layout_audit.py            页面骨架覆盖与重复检查（版式多样性）
+  blank_scan.py              版心空白体检：逐屏量最大空区，按画幅给版画建议
+  plate.py                   插图版画库：生成 / 一览 / 体检（概念·示意·风格·情绪）
+  photo_plate.py             照片版画：按画幅裁切 + 双色调 + 颗粒 + 暗角
+  illustration_audit.py      插图门禁：图注锚点 / 压字 / 变形 / 越界 / 同图刷屏
   export_audit.py            实际 PPTX 导出验收入口（默认完整结构核对）
   export_fidelity_audit.py   DOM ↔ OOXML 细节核对、实际渲染与逐页对照报告
-capabilities/              写作 / 结构 / 视觉检查规则、提示词、17 个页面骨架（design-quality/archetypes）
+capabilities/              写作 / 结构 / 视觉 / 插图检查规则、提示词、17 个页面骨架（design-quality/archetypes）、10 张版画（illustration/plates）
 docs/                      AUTHORING / DECK_SPEC / IMPORT / ADMIN / DESIGN / PPTX
 vendor/                    pptxgen.bundle.js（MIT，落盘锁定）
 ```
@@ -172,6 +208,8 @@ python3 tools/design_audit.py --index decks/sample-deck/index.html --ratio 4:3
 python3 tools/projection_audit.py --index decks/sample-deck/index.html --warn-only
 python3 tools/theme_contrast.py --index decks/sample-deck/index.html --warn-only
 python3 tools/layout_audit.py --index decks/sample-deck/index.html
+python3 tools/blank_scan.py --index decks/sample-deck/index.html
+python3 tools/illustration_audit.py --index decks/sample-deck/index.html
 python3 tools/export_audit.py --index decks/sample-deck/index.html --render-pptx
 ```
 
@@ -215,7 +253,7 @@ already guards this).
 也可在仓库直接运行 `python3 tools/frame.py` 加同样的参数。
 构建默认调用写作检查，遇到 P0 表达问题时停止。详见 [创作规范](docs/AUTHORING.md) 与 [AGENTS.md](AGENTS.md)。
 
-`./install.sh` 会把 **因果链 / 价值链**、**观点层级** 与 **设计质量** 三套技能装进本机已检测到的 AI 客户端，
+`./install.sh` 会把 **因果链 / 价值链**、**观点层级**、**设计质量** 与 **插图补白** 四套技能装进本机已检测到的 AI 客户端，
 把用户级写作与结构规则并入各自的规则文件，并把 `frame` 链到 `~/.local/bin`：
 
 | 客户端 | 技能目录 | 用户级规则 |

@@ -1,0 +1,13 @@
+<svg class="plate-svg" viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg" role="presentation" focusable="false">
+  <line class="p-dash-line" x1="30" y1="168" x2="470" y2="168"/>
+  <path class="p-line-2" d="M 30 168 L 112 168 L 112 140 L 212 140 L 212 106 L 312 106 L 312 72 L 400 72 L 400 44 L 470 44"/>
+  <circle class="p-dot" cx="112.0" cy="140.0" r="3.00"/>
+  <circle class="p-dot" cx="212.0" cy="106.0" r="3.00"/>
+  <circle class="p-dot" cx="312.0" cy="72.0" r="3.00"/>
+  <circle class="p-accent" cx="400" cy="44" r="9" opacity=".8"/>
+  <circle class="p-dot-accent" cx="400.0" cy="44.0" r="4.40"/>
+  <line class="p-hair" x1="112" y1="168" x2="112" y2="178"/>
+  <line class="p-hair" x1="212" y1="168" x2="212" y2="178"/>
+  <line class="p-hair" x1="312" y1="168" x2="312" y2="178"/>
+  <line class="p-hair" x1="400" y1="168" x2="400" y2="178"/>
+</svg>

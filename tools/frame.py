@@ -158,8 +158,9 @@ def audit_slide(text: str, title: str) -> list[dict]:
     if len(plain) > 80 and not has_insight and not is_nav_page and not CONCLUSION.search(plain):
         issues.append({"sev": "P1", "rule": "缺结论", "detail": "整屏没有结论性措辞"})
 
-    # 口径 / 折算类补充说明上屏：应移入当页备注（aside.notes）；.source 只限一句话
-    if FINEPRINT.search(SOURCE_SHORT.sub(" ", CONCLUSION_SLOT.sub(" ", page))):
+    # 口径 / 折算类补充说明上屏：应移入当页备注（aside.notes）；.source 只限一句话。
+    # 先豁免 .source 与结论槽位，再剥标签（含 <style>，CSS 注释不该参与）扫纯文本。
+    if FINEPRINT.search(strip_tags(CONCLUSION_SLOT.sub(" ", SOURCE_SHORT.sub(" ", page)))):
         issues.append({"sev": "P1", "rule": "口径上屏",
                        "detail": "页面上有口径/折算类补充说明——移入当页备注 aside.notes，页面只留主证据（.source 只限一句话）"})
 
