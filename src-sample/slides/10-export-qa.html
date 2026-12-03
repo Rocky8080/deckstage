@@ -21,7 +21,7 @@
       <div class="ax-chain__node reveal" style="--d:280ms">
         <p class="ax-chain__no">03</p>
         <h3 class="ax-chain__h">查</h3>
-        <p class="ax-chain__p"><code>check_slides.py</code> 体检溢出 / 截断 / 重叠；<code>test_deck.py</code> 自测放映交互</p>
+        <p class="ax-chain__p"><code>export_audit.py</code> 核对导出；<code>check_slides.py</code> 查版式；<code>test_deck.py</code> 查交互</p>
         <p class="ax-chain__out">产出：0 问题再分发</p>
       </div>
       <div class="ax-chain__node reveal" style="--d:380ms">
@@ -33,10 +33,10 @@
     </div>
 
     <div class="ax-bottom reveal" style="--d:500ms">
-      <p class="ax-note">命令行导出与浏览器质检使用 Playwright Chromium。</p>
+      <p class="ax-note">导出验收加 <code>--render-pptx</code>，生成网页与 PPTX 的逐页对照。</p>
       <p class="bridge" style="margin-top:16px">分享出去之后呢？<strong>管理后台</strong>负责运营与门禁。</p>
     </div>
   </div>
 
-  <aside class="notes">导出两条路：页面内一键导出可编辑 PPTX；build 时可产出全内联单机版 HTML。质检两条命令：check_slides 体检版式溢出，test_deck 自测放映交互。离线优先：vendor 落盘 + 相对路径，断网可用。</aside>
+  <aside class="notes">导出两条路：页面内一键导出可编辑 PPTX；build 时可产出全内联单机版 HTML。export_audit 默认核对真实 PPTX 的边框、细线、文字、图片与备注；加 --render-pptx 后用 LibreOffice 实际渲染并检查文字基线与混排位置，逐页对照仍需复核。check_slides 体检版式溢出，test_deck 自测放映交互。离线优先：vendor 落盘 + 相对路径，断网可用。</aside>
 </section>

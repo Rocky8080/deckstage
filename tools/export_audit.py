@@ -1,33 +1,40 @@
 #!/usr/bin/env python3
-"""export_audit.py — 端到端检查「页面背景」和「页面导出的可编辑 PPTX 背景」是否一致
+"""export_audit.py — 实际 PPTX 导出验收入口（完整结构检查默认开启）
 
 用法:
     python3 tools/export_audit.py --index decks/sample-deck/index.html
     python3 tools/export_audit.py --index ... --out exports/fixed.pptx
 
-它会：
+默认检查真实导出的边框、细线、文字、图片、背景和备注，
+--render-pptx 再增加实际 PDF 基线/混排位置与逐页对照。
+
+--background-only 快速模式会：
   1. 用无头浏览器读取每一页在 DOM 里的 computed background；
   2. 点击页面里的「导出 PPTX」，拿到真实导出文件；
   3. 逐页读取 ppt/slides/slideN.xml 的 <p:bg>，与 DOM 背景比对；
   4. 页数不一致、背景缺失、颜色不一致 → 退出 1。
 
-这是对「slide.bkgd 压过 slide.background」这类导出回归的端到端门禁。
+默认转交 export_fidelity_audit.py，核对线条、图片、文字与备注等细节。
+仅排查背景回归时使用 --background-only。
 """
 from __future__ import annotations
 
 import _platform  # noqa: F401  — Windows GBK 管道下的 stdout UTF-8 兜底（见 _platform.py）
 import argparse
+from datetime import datetime
 import re
 import shutil
 import sys
+import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
+from typing import Optional, Tuple
 
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def rgb_to_hex(value: str) -> str | None:
+def rgb_to_hex(value: str) -> Optional[str]:
     m = re.match(r'rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)(?:[,\s/]+([\d.]+))?\s*\)', value or '')
     if not m:
         return None
@@ -36,7 +43,7 @@ def rgb_to_hex(value: str) -> str | None:
     return ''.join(f'{int(m.group(i)):02X}' for i in (1, 2, 3))
 
 
-def slide_bg_xml(pptx: Path, slide_no: int) -> tuple[str | None, str]:
+def slide_bg_xml(pptx: Path, slide_no: int) -> Tuple[Optional[str], str]:
     z = zipfile.ZipFile(pptx)
     name = f'ppt/slides/slide{slide_no}.xml'
     xml = z.read(name).decode('utf-8')
@@ -55,11 +62,31 @@ def main() -> None:
     ap.add_argument('--out', default='', help='把导出文件另存到这个路径')
     ap.add_argument('--warn-only', action='store_true')
     ap.add_argument('--timeout', type=int, default=240, help='导出等待秒数')
+    ap.add_argument('--background-only', action='store_true', help='仅运行旧版页数/背景快速检查')
+    ap.add_argument('--render-pptx', action='store_true', help='完整检查时增加 LibreOffice 渲染和逐页对照图')
+    ap.add_argument('--report-dir', type=Path, help='完整检查报告目录，默认 exports/fidelity/<时间>')
     a = ap.parse_args()
 
     index = ROOT / a.index
     if not index.exists():
         sys.exit(f'找不到 {index}，先运行 node build.mjs')
+    if not a.background_only:
+        report_dir = (a.report_dir or ROOT / 'exports/fidelity' / datetime.now().strftime('%Y%m%d-%H%M%S')).resolve()
+        command = [sys.executable, str(ROOT / 'tools/export_fidelity_audit.py'),
+                   '--index', a.index, '--out-dir', str(report_dir), '--timeout', str(a.timeout)]
+        if a.render_pptx:
+            command.append('--render-pptx')
+        if a.warn_only:
+            command.append('--warn-only')
+        result = subprocess.run(command)
+        exported = report_dir / 'export.pptx'
+        if a.out and result.returncode == 0 and exported.exists():
+            target = Path(a.out).resolve()
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if target != exported:
+                shutil.copyfile(exported, target)
+            print(f'导出文件 → {target}')
+        sys.exit(result.returncode)
     url = f'http://127.0.0.1:8899/{a.index}'
 
     from playwright.sync_api import sync_playwright

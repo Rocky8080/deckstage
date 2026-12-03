@@ -8,7 +8,7 @@
 # Windows 上用 py -3 运行工具链；构建会自动在 python3 / python / py -3 里探测解释器。
 
 pillow>=10.0        # 版式预修的实测度量 / 逐页 JPEG
-pymupdf>=1.24       # 渲染 PDF 解析与补字层坐标
+pymupdf>=1.24.3     # 渲染 PDF 解析、补字层与实际导出验收的 pymupdf 模块
 numpy>=1.26         # 缺字方块（tofu）检测
 python-pptx>=1.0    # 源稿文本抽取（讲稿面板）
 playwright>=1.40    # 缩略图 / 体检 / 交互自测
