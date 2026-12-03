@@ -1,0 +1,12 @@
+<svg class="plate-svg" viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg" role="presentation" focusable="false">
+  <ellipse class="p-hair" cx="260" cy="100" rx="224" ry="70"/>
+  <ellipse class="p-dash-line" cx="260" cy="100" rx="158" ry="48"/>
+  <ellipse class="p-dash" cx="260" cy="100" rx="92" ry="26"/>
+  <circle class="p-dot" cx="57.0" cy="70.4" r="3.10"/>
+  <circle class="p-dot" cx="454.0" cy="65.0" r="3.10"/>
+  <circle class="p-dot" cx="185.8" cy="142.4" r="3.10"/>
+  <circle class="p-line" cx="260.0" cy="100.0" r="10.00" fill="none"/>
+  <circle class="p-dot-accent" cx="260.0" cy="100.0" r="3.60"/>
+  <path class="p-line" d="M 473.0 121.6 A 224 70 0 0 1 378.7 159.4"/>
+  <path class="p-line" d="M 386.3 154.0 L 378.7 159.4 L 387.8 161.5"/>
+</svg>

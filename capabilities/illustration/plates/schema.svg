@@ -1,0 +1,25 @@
+<svg class="plate-svg" viewBox="0 0 440 340" xmlns="http://www.w3.org/2000/svg" role="presentation" focusable="false">
+  <rect class="p-hair" x="40" y="86" width="156" height="112" rx="12"/>
+  <rect class="p-hair" x="244" y="86" width="156" height="112" rx="12"/>
+  <line class="p-line" x1="62" y1="118" x2="168" y2="118" opacity=".85"/>
+  <line class="p-line" x1="62" y1="140" x2="154" y2="140" opacity=".85"/>
+  <line class="p-line" x1="62" y1="162" x2="140" y2="162" opacity=".85"/>
+  <circle class="p-dot" cx="268.0" cy="114.0" r="2.30" opacity="0.70"/>
+  <circle class="p-dot" cx="298.0" cy="114.0" r="2.30" opacity="0.70"/>
+  <circle class="p-dot" cx="328.0" cy="114.0" r="2.30" opacity="0.70"/>
+  <circle class="p-dot" cx="358.0" cy="114.0" r="2.30" opacity="0.70"/>
+  <circle class="p-dot" cx="268.0" cy="144.0" r="2.30" opacity="0.70"/>
+  <circle class="p-dot" cx="298.0" cy="144.0" r="2.30" opacity="0.70"/>
+  <circle class="p-dot" cx="328.0" cy="144.0" r="2.30" opacity="0.70"/>
+  <circle class="p-dot" cx="358.0" cy="144.0" r="2.30" opacity="0.70"/>
+  <circle class="p-dot" cx="268.0" cy="174.0" r="2.30" opacity="0.70"/>
+  <circle class="p-dot" cx="298.0" cy="174.0" r="2.30" opacity="0.70"/>
+  <circle class="p-dot" cx="328.0" cy="174.0" r="2.30" opacity="0.70"/>
+  <circle class="p-dot" cx="358.0" cy="174.0" r="2.30" opacity="0.70"/>
+  <path class="p-line" d="M 198 92 C 212 58 228 58 242 92"/>
+  <path class="p-line" d="M 235.2 85.6 L 242.0 92.0 L 242.3 82.7"/>
+  <path class="p-dash" d="M 242 192 C 228 226 212 226 198 192"/>
+  <path class="p-dash" d="M 204.8 198.4 L 198.0 192.0 L 197.7 201.3"/>
+  <circle class="p-dot-accent" cx="378.0" cy="106.0" r="3.40"/>
+  <circle class="p-accent" cx="378" cy="106" r="8.5" opacity=".7"/>
+</svg>

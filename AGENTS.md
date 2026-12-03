@@ -1,8 +1,8 @@
 # AGENTS.md — 本仓库的写作与审查纪律
 
 任何 agent（Codex / ZCode / DSH / Claude Code 等）在本仓库里**写或改内容**时，必须遵守下面这套纪律。
-它对应三个可执行的能力包：`capabilities/causal-value-chain/`（表达）、`capabilities/point-hierarchy/`（结构）
-与 `capabilities/design-quality/`（视觉）。
+它对应四个可执行的能力包：`capabilities/causal-value-chain/`（表达）、`capabilities/point-hierarchy/`（结构）、
+`capabilities/design-quality/`（视觉）与 `capabilities/illustration/`（插图）。
 
 ## 1. 触发条件
 
@@ -114,6 +114,40 @@ python3 tools/design_audit.py --index decks/<slug>/index.html --ratio 4:3
 python3 tools/projection_audit.py --index decks/<slug>/index.html --ratio 4:3
 python3 tools/layout_audit.py --index decks/<slug>/index.html
 ```
+
+## 6.5 插图补白（v1.9.0 起）
+
+空白处补图不是补装饰，是补一句这页还没说出口的话。四种用途：**概念**（抽象结构）、
+**示意**（机制怎么动）、**风格**（这份材料定调成什么）、**情绪**（讲到这里该有的呼吸）；
+一屏只认领一种，一屏最多补一张（并列三栏的三枚徽记算一组，不超过 3 枚）。
+
+- **先量再补**：`python3 tools/blank_scan.py --index decks/<slug>/index.html`。
+  空区 ≥2.5% 版心、短边 ≥120px 才值得补；居中对称的大空多半是故意呼吸，
+  给 `<section>` 加 `data-allow-blank` 记一笔，不要填。
+- **两种材料**：讲结构 / 机制用版画（SVG，`data-plate`）；讲语境 / 情绪 / 质感用**照片版画**
+  （`<figure class="plate plate--photo">` + `<img>`）。照片先过 `tools/photo_plate.py`
+  （按画幅裁切 + 双色调 + 颗粒 + 暗角），**别把图库照直接贴进页面**。
+- **照片三条**：`alt` 写一句画面描述（装饰图用 `alt=""` 静音）；不写「实拍」、不当事实写进文案；
+  照片来自照片库的是 AI 生成示意图，上线前换真实照片。
+- **只写占位，不写 SVG**：`<figure class="plate" data-plate="field"><div class="plate-art"></div>
+  <figcaption class="plate__cap">…</figcaption></figure>`。`build.mjs` 内联版画并校验名字，
+  名字写错构建直接失败（不会在页面上留一个洞）。版画目录与画幅见
+  `capabilities/illustration/PLATES.md`。
+- **图注按第 2 节第 6 条**：证明什么 + 看这里（点 / 线 / 层 / 台阶 / 左 / 右 / 数字），
+  ≤40 字、一行读完；写「示意图」「图 1：xxx」等于没写，`illustration_audit` 会拦。
+- **装饰要认领**：封面/收尾的纯呼吸位可以放 `data-ornament` 装饰版画（`aria-hidden`、不配图注），
+  全篇最多两张。
+- **版画不冒充数据**：没有刻度、没有坐标轴，图注里不写百分比或倍数。
+- **不写死颜色**：版画只用 `.p-*` 类与 `--plate-*` 变量；换主题整套跟着翻，PPTX 导出取计算样式。
+
+```bash
+python3 tools/blank_scan.py --index decks/<slug>/index.html          # 量空区、给候选
+python3 tools/illustration_audit.py --index decks/<slug>/index.html  # 图注/压字/变形/重复：P0·P1 必须 0
+python3 tools/plate.py list | gallery | check                        # 版画库本身
+python3 tools/photo_plate.py --list-presets                          # 照片版画：裁切/双色调/颗粒
+```
+
+详细规则、三种已验证的落位配方与反例见 `capabilities/illustration/SKILL.md`。
 
 ## 7. PPTX 导出
 

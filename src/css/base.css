@@ -255,6 +255,81 @@ a { color: inherit; }
   background: linear-gradient(to top, rgba(8, 14, 11, .78), rgba(8, 14, 11, 0));
 }
 
+/* ---------------------------------------------- 插图版画（空白处补的插图）
+   HTML 里只写占位，SVG 由 build.mjs 从 capabilities/illustration/plates/ 内联进来：
+     <figure class="plate" data-plate="field">
+       <div class="plate-art"></div>
+       <figcaption class="plate__cap">点阵越靠右越密——<b>投入是堆出来的</b>。</figcaption>
+     </figure>
+   版画只用 .p-* 类取色（--plate-* 变量），换主题整套跟着翻；不写死十六进制。
+   图注是这页的主张（证明什么 + 看哪里），文字只在图注里，版画里不放字。 */
+.plate {
+  --plate-ink: var(--green);
+  --plate-accent: var(--terra);
+  --plate-line: var(--line);
+  --plate-fill: var(--green-tint);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.plate-art { line-height: 0; }
+/* 照片版画：画幅在 tools/photo_plate.py 里预裁好，这里只管边与圆角 */
+.plate--photo .plate-art {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 0;
+  background: var(--paper-3);
+  box-shadow: 0 14px 34px -24px rgba(20, 32, 27, .45);
+}
+.plate--photo .plate-art img { display: block; width: 100%; height: auto; }
+.plate--photo.plate--flush .plate-art { border: 0; border-radius: 0; }
+.slide--dark .plate--photo .plate-art { border-color: var(--dark-line); }
+.plate-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.plate__cap {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.66;
+  color: var(--ink-3);
+  max-width: 46ch;
+}
+.plate__cap b,
+.plate__cap strong { color: var(--ink-2); font-weight: 600; }
+.plate--faint .p-line,
+.plate--faint .p-line-2,
+.plate--faint .p-hair,
+.plate--faint .p-accent,
+.plate--faint .p-ribbon,
+.plate--faint .p-dash,
+.plate--faint .p-dash-line { stroke-opacity: .62; }
+.plate--faint .p-dot,
+.plate--faint .p-dot-accent,
+.plate--faint .p-fill,
+.plate--faint .p-wash { fill-opacity: .62; }
+.plate--tight { gap: 8px; }
+.plate .p-line { fill: none; stroke: var(--plate-ink); stroke-width: 1.15; stroke-linecap: round; }
+.plate .p-line-2 { fill: none; stroke: var(--plate-ink); stroke-width: 1.7; stroke-linecap: round; }
+.plate .p-hair { fill: none; stroke: var(--plate-line); stroke-width: 1; }
+.plate .p-accent { fill: none; stroke: var(--plate-accent); stroke-width: 1.15; stroke-linecap: round; }
+.plate .p-dot { fill: var(--plate-ink); }
+.plate .p-dot-accent { fill: var(--plate-accent); }
+.plate .p-fill { fill: var(--plate-fill); }
+.plate .p-wash { fill: var(--plate-ink); }
+.plate .p-ribbon { fill: none; stroke: var(--plate-fill); stroke-width: 13; }
+.plate .p-dash { fill: none; stroke: var(--plate-ink); stroke-width: 1.1; stroke-dasharray: 1 6; stroke-linecap: round; }
+.plate .p-dash-line { fill: none; stroke: var(--plate-line); stroke-width: 1; stroke-dasharray: 2 5; }
+.slide--dark .plate {
+  --plate-ink: #7FB3A0;
+  --plate-accent: var(--terra-2);
+  --plate-line: #2C3B33;
+  --plate-fill: rgba(94, 154, 130, .22);
+}
+.slide--dark .plate__cap { color: rgba(247, 243, 234, .78); }
+.slide--dark .plate__cap b,
+.slide--dark .plate__cap strong { color: rgba(247, 243, 234, .93); }
+
 /* ---------------------------------------------- 数字 */
 .stat { display: flex; flex-direction: column; gap: 6px; }
 .stat__num {

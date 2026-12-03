@@ -1,4 +1,4 @@
-<section class="slide" id="s02" data-title="安装 · 发一个链接" data-rail="上手">
+<section class="slide" id="s03" data-title="安装 · 发一个链接" data-rail="上手">
   <style>
     .ins-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: stretch; }
     .ins-win { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-md);
@@ -23,15 +23,15 @@
     body.ratio-4x3 .ins-grid { gap: 28px; }
     body.ratio-4x3 .ins-chat { gap: 6px; padding-block: 8px; }
     body.ratio-4x3 .ins-detail { gap: 10px; }
-    body.ratio-4x3 #s02 .list { gap: 10px; }
-    body.ratio-4x3 #s02 .list__txt { line-height: 1.5; }
+    body.ratio-4x3 #s03 .list { gap: 10px; }
+    body.ratio-4x3 #s03 .list__txt { line-height: 1.5; }
     body.ratio-4x3 .ins-cmd { padding: 12px 18px; }
-    body.ratio-4x3 #s02 .body { gap: 8px; }
-    body.ratio-4x3 #s02 .bridge { margin-top: 8px; }
+    body.ratio-4x3 #s03 .body { gap: 8px; }
+    body.ratio-4x3 #s03 .bridge { margin-top: 8px; }
   </style>
 
   <header class="head">
-    <p class="kicker">01 / INSTALL</p>
+    <p class="kicker">02 / 上手 · START</p>
     <h1 class="title">安装，就是<em>发一个链接</em></h1>
     <p class="sub">把仓库地址发给任意 AI 客户端（WorkBuddy / ZCode / DeepSeek Harness / Codex），下载、装依赖、起服务全自动。</p>
   </header>
@@ -65,10 +65,8 @@ python3 tools/serve_deck.py
         </div>
         <ul class="list" style="margin:0;">
           <li class="list__item reveal" style="--d:280ms"><i class="list__dot"></i>
-            <p class="list__txt">客户端不限：WorkBuddy / ZCode / DeepSeek Harness / Codex 都行</p></li>
-          <li class="list__item reveal" style="--d:370ms"><i class="list__dot"></i>
             <p class="list__txt">服务只监听本机 127.0.0.1；公开分享经隧道 + 管理后台门禁</p></li>
-          <li class="list__item reveal" style="--d:460ms"><i class="list__dot"></i>
+          <li class="list__item reveal" style="--d:370ms"><i class="list__dot"></i>
             <p class="list__txt">纯创作与放映零依赖；PPTX 导入另需 LibreOffice（AI 会提示）</p></li>
         </ul>
       </div>
@@ -77,5 +75,5 @@ python3 tools/serve_deck.py
     <p class="bridge reveal" style="--d:540ms">装好了？下一屏看<strong>最佳实践</strong>——一句话让 AI 替你写 deck。</p>
   </div>
 
-  <aside class="notes">安装被做成一句话的事：把 GitHub 仓库地址发给 AI 客户端，让它克隆、装依赖、起服务，验收标准就是浏览器能打开展示台。右下是等效的手动命令，愿意自己敲也一样。服务只监听本机，想公开分享走隧道加管理后台的门禁。</aside>
+  <aside class="notes">安装被做成一句话的事：把 GitHub 仓库地址发给 AI 客户端，让它克隆、装依赖、起服务，验收标准就是浏览器能打开展示台。右下是等效的手动命令，愿意自己敲也一样。服务只监听本机，想公开分享走隧道加管理后台的门禁。客户端不限 WorkBuddy，ZCode / DeepSeek Harness / Codex 同样可用（页上不展开，被问再答）。</aside>
 </section>

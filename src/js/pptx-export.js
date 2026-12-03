@@ -1374,6 +1374,14 @@
     if (hasDecorativeFilter(cs)) return;
     var box = toDesign(rect, ctx);
     if (box.w < 2 || box.h < 2) return;
+    // 图片没加载出来时量到的框可能是错的（1×1 占位符会按正方形量）：作者写了 width/height
+    // 就按它恢复原图比例，宁可框高差几像素，也不要把照片拉扁。图片已加载时不改——DOM 上的框
+    // 就是读者看到的框，object-fit: cover / contain 本来就会让显示比例不等于原图比例。
+    var loaded = el.complete && el.naturalWidth > 0;
+    var aw = parseFloat(el.getAttribute('width') || ''), ah = parseFloat(el.getAttribute('height') || '');
+    if (!loaded && aw > 0 && ah > 0 && Math.abs((aw / ah) - (box.w / box.h)) > 0.01) {
+      box.h = r2(box.w * ah / aw);
+    }
 
     // 懒加载的图片此时 src 还是 1×1 占位，真实地址在 data-src
     var src = el.getAttribute('data-src') || el.currentSrc || el.getAttribute('src') || '';
@@ -1519,6 +1527,10 @@
       var clone = svgEl.cloneNode(true);
       inlineSvgComputedStyles(svgEl, clone);
       if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      // 只带 viewBox 的 SVG 没有固有尺寸：按 2× 设计尺寸补 width/height，
+      // 否则栅格化会落到浏览器默认 300×150（方图会被放大 2–3 倍发虚）。
+      if (!clone.getAttribute('width')) clone.setAttribute('width', String(Math.max(1, Math.round(rect.width * 2))));
+      if (!clone.getAttribute('height')) clone.setAttribute('height', String(Math.max(1, Math.round(rect.height * 2))));
       // 文本单独作为可编辑文本框输出，栅格化时去掉，避免重影
       var ts = clone.querySelectorAll('text');
       for (var i = 0; i < ts.length; i++) {
@@ -2073,6 +2085,24 @@
     } catch (e) { /* CustomEvent 不可用时忽略 */ }
   }
 
+  function waitForSlideImages(slideEls) {
+    var imgs = [];
+    for (var i = 0; i < slideEls.length; i++) {
+      var list = slideEls[i].querySelectorAll('img');
+      for (var k = 0; k < list.length; k++) imgs.push(list[k]);
+    }
+    return Promise.all(imgs.map(function (img) {
+      if (img.complete && img.naturalWidth) return Promise.resolve();
+      return new Promise(function (res) {
+        var done = false;
+        var finish = function () { if (!done) { done = true; clearTimeout(t); res(); } };
+        var t = setTimeout(finish, 4000);
+        img.addEventListener('load', finish, { once: true });
+        img.addEventListener('error', finish, { once: true });
+      });
+    }));
+  }
+
   async function deckExportPptx(options) {
     var opts = options || {};
     var c = cfg();
@@ -2093,6 +2123,12 @@
       setStatus('measuring', { total: slideEls.length });
 
       _blockedImages = 0;
+      // 懒加载屏：先把真实图片水合回来并等它们加载完，否则量到的是 1×1 占位符的尺寸
+      // （方图会被按正方形量，导出后整张照片被拉扁）。
+      if (global.__deckHydrate) {
+        try { global.__deckHydrate(0, slideEls.length); } catch (e) { /* 旧 deck 没有该钩子 */ }
+      }
+      await waitForSlideImages(slideEls);
       var restoreExportMode = enterExportMode();
       var models;
       try {

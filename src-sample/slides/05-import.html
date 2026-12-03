@@ -1,14 +1,14 @@
-<section class="slide" id="s09" data-title="PPTX 导入 · 两条路径" data-rail="导入" data-arch="board">
+<section class="slide" id="s05" data-title="PPTX 导入 · 两条路径" data-rail="导入" data-arch="board">
   <style>
     /* 本屏三个块都偏高：收正文块间距与看板字号，让桥接句离开页脚（check_slides 的 text-overlap 门禁） */
-    #s09 .body { gap: 18px; }
-    #s09 .ax-board { margin-top: 10px; }
-    #s09 .ax-board__num { font-size: 92px; }
-    #s09 .ax-board__k { margin-top: 6px; }
-    #s09 .source { margin-top: 10px; }
+    #s05 .body { gap: 18px; }
+    #s05 .ax-board { margin-top: 10px; }
+    #s05 .ax-board__num { font-size: 92px; }
+    #s05 .ax-board__k { margin-top: 6px; }
+    #s05 .source { margin-top: 10px; }
   </style>
   <header class="head reveal" style="--d:40ms">
-    <p class="kicker">08 / IMPORT</p>
+    <p class="kicker">04 / 上手 · IMPORT</p>
     <h1 class="title">外部 PPTX，<em>一条流水线</em>进展示台</h1>
   </header>
 
@@ -40,7 +40,7 @@
 
     <p class="source reveal" style="--d:530ms">口径：六阶段按 import_pptx.py 流水线计；单文件 ≤300MB、仅限本机。</p>
 
-    <p class="bridge reveal" style="--d:600ms">导入是单向快照；日常更新走<strong>源码创作</strong>，也可以随时导出回 PPTX。</p>
+    <p class="bridge reveal" style="--d:600ms">导入是单向快照；日常更新走<strong>源码创作</strong>——想自己改，下一屏看怎么抄骨架。</p>
   </div>
 
   <aside class="notes">两条导入路径：UI 向导与 CLI。六阶段里最关键的是补字层——LibreOffice 漏画的文字按原坐标补回来，可检索可复制。注意导入 API 只在本机开放，公网隧道一律 403。

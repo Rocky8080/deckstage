@@ -1,0 +1,21 @@
+<svg class="plate-svg" viewBox="0 0 480 220" xmlns="http://www.w3.org/2000/svg" role="presentation" focusable="false">
+  <g transform="rotate(-1.3 240 110)">
+  <rect class="p-hair" x="60" y="32" width="300" height="172" rx="2" opacity=".7"/>
+  <rect class="p-line" x="44" y="22" width="300" height="176" rx="2"/>
+  <path class="p-line" d="M 316 22 L 344 22 L 344 50"/>
+  <path class="p-hair" d="M 316 22 L 344 50" opacity=".8"/>
+  <line class="p-accent" x1="78" y1="44" x2="78" y2="182" opacity=".75"/>
+  <line class="p-hair" x1="72" y1="72" x2="82" y2="72"/>
+  <line class="p-hair" x1="72" y1="108" x2="82" y2="108"/>
+  <line class="p-hair" x1="72" y1="144" x2="82" y2="144"/>
+  <line class="p-line" x1="96" y1="54" x2="332" y2="54" opacity="0.9"/>
+  <line class="p-hair" x1="96" y1="75" x2="354" y2="75" opacity="0.8"/>
+  <line class="p-hair" x1="96" y1="96" x2="292" y2="96" opacity="0.8"/>
+  <line class="p-hair" x1="96" y1="117" x2="354" y2="117" opacity="0.8"/>
+  <line class="p-hair" x1="96" y1="138" x2="318" y2="138" opacity="0.8"/>
+  <line class="p-hair" x1="96" y1="159" x2="354" y2="159" opacity="0.8"/>
+  <line class="p-hair" x1="96" y1="180" x2="228" y2="180" opacity="0.8"/>
+  <rect class="p-accent" x="288" y="142" width="30" height="30" rx="3" opacity=".8"/>
+  <circle class="p-dot-accent" cx="303.0" cy="157.0" r="3.60" opacity="0.85"/>
+  </g>
+</svg>

@@ -159,6 +159,7 @@ JS_COLLECT = r"""
       const cs = getComputedStyle(el);
       if (cs.display === 'none' || cs.visibility === 'hidden') continue;
       if (cs.backgroundImage && cs.backgroundImage !== 'none') continue;
+      if (el.querySelector('img,svg,canvas,video')) continue;   // 图/图表的容器不是色块
       const c = parse(cs.backgroundColor);
       if (!c || c.a < .5) continue;
       const r = el.getBoundingClientRect();

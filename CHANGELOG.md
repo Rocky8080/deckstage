@@ -4,6 +4,58 @@
 [语义化版本](https://semver.org/lang/zh-CN/)。deck 引擎与工具链整体作为版本单元，
 deck 内容（`decks/<slug>/`）不在版本范围内。
 
+## [1.9.0] - 2026-12-03
+
+### 新增
+
+- **插图补白能力包**（`capabilities/illustration/`）：空白处补「替这页说话」的插图，四种用途——
+  概念（抽象结构）/ 示意（机制怎么动）/ 风格（这份材料定调成什么）/ 情绪（讲到这里该有的呼吸）；
+  一屏认领一种、最多补一张。含 `SKILL.md`（纪律、三种落位配方、六个反例、加新版画的流程）、
+  `PLATES.md`（版画目录、照片预设与配方）、`README.md` 与一览页 `gallery.html`；
+  安装器 `install_capability.py` 把它作为第四个能力包一起装进本机 AI 客户端。
+- **两种材料**：讲结构 / 机制用几何版画（SVG），讲语境 / 情绪 / 质感用照片版画（JPEG）。
+  - `tools/plate.py`：确定性 SVG 版画库，10 张（概念 4 · 示意 3 · 风格 1 · 情绪 2）。
+    `list` / `build`（生成 SVG + manifest）/ `gallery`（自包含一览页）/ `check`（禁字、禁写死颜色、
+    禁渐变滤镜、禁外链、禁根尺寸）。版画只用 `.p-*` 色类与 `--plate-*` 变量，跟随预设主题与深色页整套翻色。
+  - `tools/photo_plate.py`：按目标画幅裁切（可指定焦点）+ 调色 + 细颗粒 + 暗角，输出 2× 显示尺寸 JPEG。
+    六种预设：`air`（空气感，默认推荐）/ `color` / `duo-ink` / `duo-warm` / `duo-sage` / `night`；
+    `--fade` 在像素层面往纸色里掺。
+- **`build.mjs` 内联版画**：页面里只写 `<figure class="plate" data-plate="field">` + 空 `.plate-art` + 图注；
+  构建期校验版画名（写错、或占位没被内联成，直接失败，不留洞）、内联 SVG、补 `role="img" aria-label`；
+  `data-ornament` 装饰版画（封面 / 收尾的呼吸位）构建成 `aria-hidden`、不要求图注。
+- **`tools/blank_scan.py`**：版心空白体检。逐屏按 1600×900 真实渲染截图，与纸色做逐像素差 + 5×5 均值滤掉纸纹，
+  6px 格求最大空矩形，给出空区尺寸 / 占版心 / 画幅，再按「画幅接近 + 语义命中 + 全篇没用过」给两张候选版画；
+  `--overlay` 存红框截图，`--strict` 可当门禁；已有 `.plate` 或标了 `data-allow-blank` 的屏跳过。
+- **`tools/illustration_audit.py`**：插图门禁。P0 = 占位没画 / 照片没加载 / SVG 或照片被拉变形 / 压住正文 / 越出画布；
+  P1 = 缺图注 / 图注不足 10 字 / 图注没「看哪里」锚点 / 有主张的照片缺 alt；
+  P2 = 单张超过页面 26% / 同一张超过 3 次 / 装饰超过 2 张 / 4 张以上只用一类。
+
+### 改进
+
+- **示例 deck 重排为普通用户视角**（仍为 12 屏）：痛点 → 安装 → 最佳实践 → 导入 → 创作 → 总览 → 放映 → 配色 →
+  导出质检 → 管理。新增「它能解决什么」（四件麻烦各对一条对策）与「创作 · 抄一个骨架」两屏，
+  原「快速开始」屏并入安装页（命令作为「等效手动命令」保留）；施工图 `src-sample/plan.json` 与 `deck.json` 副标题同步。
+- `.plate--photo` 版式类：10px 圆角、无边框、一层很轻的阴影；`img` 按预裁画幅等比铺满，不写死高度。
+- `design_audit` 的高饱和色块检查跳过含图片 / 图形的容器：照片与图表不是「强调色块」。
+
+### 修复
+
+- **PPTX 导出等待懒加载图片**：导出前先调用 `__deckHydrate` 并等所有 `<img>` 加载完再量版面。此前第 2 屏起的
+  懒加载照片若在测量时仍是 1×1 占位符，会被按正方形量出、导出后被拉扁。图片没加载出来时，再按作者写的
+  `width` / `height` 兜底原图比例；已加载的图以页面上实际显示的框为准，`object-fit` 裁切不会被改回原图比例。
+- **导出栅格化修正**：只带 `viewBox` 的内联 SVG 在 PPTX 导出时按 2× 设计尺寸补 `width` / `height` 再栅格化——
+  此前会落到浏览器默认的 300×150，方图被放大 2–3 倍发虚。
+- 插图做「配角」不再用容器 `opacity`（带不进 PPTX 的图片）：版画用 `stroke-opacity` / `fill-opacity`，照片用 `--fade`。
+- `.plate__cap` 图注统一 14.5px（辅助说明档），不超过 40 字、一行读完；图注是主张句，不承担解释性正文。
+- 版画 `schema` 的箭头改用统一的 `arrow()` 生成（手写坐标在两端显得像钩子），`ink` 改为墨色 wash（浅绿填充在纸上看不见）。
+- `frame.py` 的「口径上屏」检查先剥标签再扫纯文本：`<style>` 里的 CSS 注释不再参与匹配。
+
+### 文档
+
+- `AGENTS.md` 新增「6.5 插图补白」；`docs/AUTHORING.md` 新增「6.5 插图版画」、`docs/DESIGN.md` 新增「2.4.1 空白处的插图」、
+  `docs/PPTX.md` 补「图片被拉扁」一节；README 补能力表一行、工具清单与「插图版画库」小节；
+  两个能力包 README 的安装说明改为四套技能。
+
 ## [1.8.3] - 2026-12-03
 
 ### 修复
@@ -384,6 +436,7 @@ deck 内容（`decks/<slug>/`）不在版本范围内。
 - 质检：`check_slides.py` 溢出/截断/重叠体检、`test_deck.py` 放映交互自测。
 - 匿名示例 deck（`sample-deck`）与文档（AUTHORING / DECK_SPEC / IMPORT）。
 
+[1.9.0]: https://github.com/Rocky8080/deckstage/compare/v1.8.3...v1.9.0
 [1.8.3]: https://github.com/Rocky8080/deckstage/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/Rocky8080/deckstage/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/Rocky8080/deckstage/compare/v1.8.0...v1.8.1

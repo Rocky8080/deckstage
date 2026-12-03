@@ -358,6 +358,81 @@ a { color: inherit; }
   background: linear-gradient(to top, rgba(8, 14, 11, .78), rgba(8, 14, 11, 0));
 }
 
+/* ---------------------------------------------- 插图版画（空白处补的插图）
+   HTML 里只写占位，SVG 由 build.mjs 从 capabilities/illustration/plates/ 内联进来：
+     <figure class="plate" data-plate="field">
+       <div class="plate-art"></div>
+       <figcaption class="plate__cap">点阵越靠右越密——<b>投入是堆出来的</b>。</figcaption>
+     </figure>
+   版画只用 .p-* 类取色（--plate-* 变量），换主题整套跟着翻；不写死十六进制。
+   图注是这页的主张（证明什么 + 看哪里），文字只在图注里，版画里不放字。 */
+.plate {
+  --plate-ink: var(--green);
+  --plate-accent: var(--terra);
+  --plate-line: var(--line);
+  --plate-fill: var(--green-tint);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.plate-art { line-height: 0; }
+/* 照片版画：画幅在 tools/photo_plate.py 里预裁好，这里只管边与圆角 */
+.plate--photo .plate-art {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  border: 0;
+  background: var(--paper-3);
+  box-shadow: 0 14px 34px -24px rgba(20, 32, 27, .45);
+}
+.plate--photo .plate-art img { display: block; width: 100%; height: auto; }
+.plate--photo.plate--flush .plate-art { border: 0; border-radius: 0; }
+.slide--dark .plate--photo .plate-art { border-color: var(--dark-line); }
+.plate-art svg { display: block; width: 100%; height: auto; overflow: visible; }
+.plate__cap {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.66;
+  color: var(--ink-3);
+  max-width: 46ch;
+}
+.plate__cap b,
+.plate__cap strong { color: var(--ink-2); font-weight: 600; }
+.plate--faint .p-line,
+.plate--faint .p-line-2,
+.plate--faint .p-hair,
+.plate--faint .p-accent,
+.plate--faint .p-ribbon,
+.plate--faint .p-dash,
+.plate--faint .p-dash-line { stroke-opacity: .62; }
+.plate--faint .p-dot,
+.plate--faint .p-dot-accent,
+.plate--faint .p-fill,
+.plate--faint .p-wash { fill-opacity: .62; }
+.plate--tight { gap: 8px; }
+.plate .p-line { fill: none; stroke: var(--plate-ink); stroke-width: 1.15; stroke-linecap: round; }
+.plate .p-line-2 { fill: none; stroke: var(--plate-ink); stroke-width: 1.7; stroke-linecap: round; }
+.plate .p-hair { fill: none; stroke: var(--plate-line); stroke-width: 1; }
+.plate .p-accent { fill: none; stroke: var(--plate-accent); stroke-width: 1.15; stroke-linecap: round; }
+.plate .p-dot { fill: var(--plate-ink); }
+.plate .p-dot-accent { fill: var(--plate-accent); }
+.plate .p-fill { fill: var(--plate-fill); }
+.plate .p-wash { fill: var(--plate-ink); }
+.plate .p-ribbon { fill: none; stroke: var(--plate-fill); stroke-width: 13; }
+.plate .p-dash { fill: none; stroke: var(--plate-ink); stroke-width: 1.1; stroke-dasharray: 1 6; stroke-linecap: round; }
+.plate .p-dash-line { fill: none; stroke: var(--plate-line); stroke-width: 1; stroke-dasharray: 2 5; }
+.slide--dark .plate {
+  --plate-ink: #7FB3A0;
+  --plate-accent: var(--terra-2);
+  --plate-line: #2C3B33;
+  --plate-fill: rgba(94, 154, 130, .22);
+}
+.slide--dark .plate__cap { color: rgba(247, 243, 234, .78); }
+.slide--dark .plate__cap b,
+.slide--dark .plate__cap strong { color: rgba(247, 243, 234, .93); }
+
 /* ---------------------------------------------- 数字 */
 .stat { display: flex; flex-direction: column; gap: 6px; }
 .stat__num {
@@ -1242,7 +1317,7 @@ html[data-dtheme="ink-dark"] .ax-matrix__head { color: var(--ink-3); }
 
 /* ===== 各屏专属样式 ===== */
 
-/* ---- 02-install.html ---- */
+/* ---- 03-start.html ---- */
 .ins-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: stretch; }
     .ins-win { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-md);
       overflow: hidden; box-shadow: var(--sh-card); display: flex; flex-direction: column; height: 100%; }
@@ -1266,13 +1341,13 @@ html[data-dtheme="ink-dark"] .ax-matrix__head { color: var(--ink-3); }
     body.ratio-4x3 .ins-grid { gap: 28px; }
     body.ratio-4x3 .ins-chat { gap: 6px; padding-block: 8px; }
     body.ratio-4x3 .ins-detail { gap: 10px; }
-    body.ratio-4x3 #s02 .list { gap: 10px; }
-    body.ratio-4x3 #s02 .list__txt { line-height: 1.5; }
+    body.ratio-4x3 #s03 .list { gap: 10px; }
+    body.ratio-4x3 #s03 .list__txt { line-height: 1.5; }
     body.ratio-4x3 .ins-cmd { padding: 12px 18px; }
-    body.ratio-4x3 #s02 .body { gap: 8px; }
-    body.ratio-4x3 #s02 .bridge { margin-top: 8px; }
+    body.ratio-4x3 #s03 .body { gap: 8px; }
+    body.ratio-4x3 #s03 .bridge { margin-top: 8px; }
 
-/* ---- 03-ai-workflow.html ---- */
+/* ---- 04-ai-workflow.html ---- */
 .bp-stage { display: grid; grid-template-columns: 1fr 84px 1.18fr 84px 1fr; gap: 0; align-items: stretch; }
     .bp-win { background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--r-md);
       overflow: hidden; box-shadow: var(--sh-card); display: flex; flex-direction: column; height: 258px; }
@@ -1315,13 +1390,13 @@ html[data-dtheme="ink-dark"] .ax-matrix__head { color: var(--ink-3); }
     .bp-arrow svg { display: block; }
     .bp-arrow span { font: 11.5px/1 var(--font-mono); letter-spacing: .1em; color: var(--ink-3); }
 
-/* ---- 09-import.html ---- */
+/* ---- 05-import.html ---- */
 /* 本屏三个块都偏高：收正文块间距与看板字号，让桥接句离开页脚（check_slides 的 text-overlap 门禁） */
-    #s09 .body { gap: 18px; }
-    #s09 .ax-board { margin-top: 10px; }
-    #s09 .ax-board__num { font-size: 92px; }
-    #s09 .ax-board__k { margin-top: 6px; }
-    #s09 .source { margin-top: 10px; }
+    #s05 .body { gap: 18px; }
+    #s05 .ax-board { margin-top: 10px; }
+    #s05 .ax-board__num { font-size: 92px; }
+    #s05 .ax-board__k { margin-top: 6px; }
+    #s05 .source { margin-top: 10px; }
 
 /* ---- 12-closing.html ---- */
 .cover { flex: 1; display: flex; flex-direction: column; }
@@ -1340,7 +1415,7 @@ html[data-dtheme="ink-dark"] .ax-matrix__head { color: var(--ink-3); }
 
 /* ---- 99-readability.html ---- */
 /* 可读性下限：示例 deck 的主说明 18px；文档索引等密集卡片保持原字号 */
-#s01 .kv__v, #s05 .kv__v, #s10 .kv__v { font-size: 18px !important; line-height: 1.55 !important; }
+#s01 .kv__v, #s07 .kv__v, #s10 .kv__v { font-size: 18px !important; line-height: 1.55 !important; }
 .sub { font-size: 18px !important; line-height: 1.6 !important; }
 body.ratio-4x3 .sub { font-size: 16px !important; line-height: normal !important; }
 </style>
@@ -2142,8 +2217,8 @@ body.ratio-4x3 #s16 .body { zoom: .70; }
 <section class="slide" id="s01" data-title="封面 · 使用说明" data-rail="概览" data-arch="cover" data-nofoot>
   <header class="head">
     <p class="kicker">DECKSTAGE · 使用说明</p>
-    <h1 class="title reveal reveal--blur" style="--d:60ms">一套幻灯片系统的<em>完整用法</em></h1>
-    <p class="sub reveal" style="--d:260ms">你现在看的这套 deck 就是示例：每一屏都由仓库内的引擎渲染，讲的正是这套系统本身怎么用。</p>
+    <h1 class="title reveal reveal--blur" style="--d:60ms">把汇报变成能<em>放映的片子</em></h1>
+    <p class="sub reveal" style="--d:260ms">DeckStage 使用说明：你出内容，排版、质检、放映、导出交给系统。眼前的每一屏都是它自己渲染的活示例。</p>
   </header>
 
   <div class="body">
@@ -2161,17 +2236,89 @@ body.ratio-4x3 #s16 .body { zoom: .70; }
         <p class="kv__v">管理后台 /admin<br>访问追踪 · 门禁 · 上下架</p>
       </div>
     </div>
-    <p class="bridge reveal" style="--d:480ms">从零到放映其实只差<strong>一句话安装</strong>，下一屏就讲。</p>
+    <p class="bridge reveal" style="--d:480ms">先看它能帮你解决什么——下一屏，四件常见麻烦各给一条对策。</p>
   </div>
 
   <aside class="notes">这是整套系统的使用说明，共十二屏：安装、AI 代工最佳实践、快速开始、总览、放映操作、配色主题、创作规范、PPTX 导入、导出与质检、管理后台、文档索引。每一屏都是引擎渲染的活示例——边看边按方向键，就是在用它。</aside>
 </section>
 
-<section class="slide" id="s02" data-title="安装 · 发一个链接" data-rail="上手">
+<section class="slide" id="s02" data-title="它能解决什么" data-rail="概览" data-arch="versus">
+  <header class="head reveal" style="--d:40ms">
+    <p class="kicker">00 / 为什么 · WHY</p>
+    <h1 class="title">四件常见麻烦，<em>各有一条对策</em></h1>
+  </header>
+
+  <div class="body">
+    <div class="ax-versus">
+      <div class="ax-versus__head reveal" style="--d:70ms"><span>常见麻烦</span><span>对策</span></div>
+      <div class="ax-versus__row reveal" style="--d:100ms">
+        <div class="ax-versus__issue">
+          <p class="ax-versus__k">麻烦 01</p>
+          <p class="ax-versus__h">没时间排版</p>
+          <p class="ax-versus__d">内容写好了，版式全靠一遍遍试。</p>
+        </div>
+        <span class="ax-versus__mid">→</span>
+        <div class="ax-versus__fix">
+          <p class="ax-versus__k">对策</p>
+          <p class="ax-versus__h">17 个骨架挑一个，AI 代工</p>
+          <p class="ax-versus__d">先定断言再填内容，版式跟着骨架走。</p>
+        </div>
+      </div>
+      <div class="ax-versus__row reveal" style="--d:200ms">
+        <div class="ax-versus__issue">
+          <p class="ax-versus__k">麻烦 02</p>
+          <p class="ax-versus__h">AI 片子是空壳模板</p>
+          <p class="ax-versus__d">标题像大纲，看着热闹没有证据。</p>
+        </div>
+        <span class="ax-versus__mid">→</span>
+        <div class="ax-versus__fix">
+          <p class="ax-versus__k">对策</p>
+          <p class="ax-versus__h">门禁逐屏体检，不过不能上线</p>
+          <p class="ax-versus__d">标题要写成结论，数字要经得起追问，机器先挑一遍。</p>
+        </div>
+      </div>
+      <div class="ax-versus__row reveal" style="--d:300ms">
+        <div class="ax-versus__issue">
+          <p class="ax-versus__k">麻烦 03</p>
+          <p class="ax-versus__h">旧 PPTX 想接着用</p>
+          <p class="ax-versus__d">内容还能用，只是不好看、改不动。</p>
+        </div>
+        <span class="ax-versus__mid">→</span>
+        <div class="ax-versus__fix">
+          <p class="ax-versus__k">对策</p>
+          <p class="ax-versus__h">拖进展示台，一条流水线转换</p>
+          <p class="ax-versus__d">渲染成可放映的 HTML，原样不重排。</p>
+        </div>
+      </div>
+      <div class="ax-versus__row reveal" style="--d:400ms">
+        <div class="ax-versus__issue">
+          <p class="ax-versus__k">麻烦 04</p>
+          <p class="ax-versus__h">讲的时候手忙脚乱</p>
+          <p class="ax-versus__d">翻页找不到键，讲到一半忘了词。</p>
+        </div>
+        <span class="ax-versus__mid">→</span>
+        <div class="ax-versus__fix">
+          <p class="ax-versus__k">对策</p>
+          <p class="ax-versus__h">备注提词、总览跳转、画幅自适应</p>
+          <p class="ax-versus__d">放映键位一屏列清，投影仪也不怕。</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ax-bottom reveal" style="--d:520ms">
+      <p class="insight">所以四件事都不用你会排版：出内容，把关交给系统。</p>
+      <p class="bridge" style="margin-top:16px">三条上手路径，先看最快的一条——<strong>发一个链接</strong>。</p>
+    </div>
+  </div>
+
+  <aside class="notes">这屏把普通用户的四个真实痛点各对到一条系统能力：骨架库与 AI 代工解决排版；构建门禁与逐屏体检解决「AI 片子空壳」——标题必须是能被反驳的断言、数字必须带口径，P0 不过构建直接失败；导入流水线解决旧 PPTX 复用；放映端解决现场体验。逐条细节后面各有一屏展开。</aside>
+</section>
+
+<section class="slide" id="s03" data-title="安装 · 发一个链接" data-rail="上手">
   
 
   <header class="head">
-    <p class="kicker">01 / INSTALL</p>
+    <p class="kicker">02 / 上手 · START</p>
     <h1 class="title">安装，就是<em>发一个链接</em></h1>
     <p class="sub">把仓库地址发给任意 AI 客户端（WorkBuddy / ZCode / DeepSeek Harness / Codex），下载、装依赖、起服务全自动。</p>
   </header>
@@ -2205,10 +2352,8 @@ python3 tools/serve_deck.py
         </div>
         <ul class="list" style="margin:0;">
           <li class="list__item reveal" style="--d:280ms"><i class="list__dot"></i>
-            <p class="list__txt">客户端不限：WorkBuddy / ZCode / DeepSeek Harness / Codex 都行</p></li>
-          <li class="list__item reveal" style="--d:370ms"><i class="list__dot"></i>
             <p class="list__txt">服务只监听本机 127.0.0.1；公开分享经隧道 + 管理后台门禁</p></li>
-          <li class="list__item reveal" style="--d:460ms"><i class="list__dot"></i>
+          <li class="list__item reveal" style="--d:370ms"><i class="list__dot"></i>
             <p class="list__txt">纯创作与放映零依赖；PPTX 导入另需 LibreOffice（AI 会提示）</p></li>
         </ul>
       </div>
@@ -2217,14 +2362,14 @@ python3 tools/serve_deck.py
     <p class="bridge reveal" style="--d:540ms">装好了？下一屏看<strong>最佳实践</strong>——一句话让 AI 替你写 deck。</p>
   </div>
 
-  <aside class="notes">安装被做成一句话的事：把 GitHub 仓库地址发给 AI 客户端，让它克隆、装依赖、起服务，验收标准就是浏览器能打开展示台。右下是等效的手动命令，愿意自己敲也一样。服务只监听本机，想公开分享走隧道加管理后台的门禁。</aside>
+  <aside class="notes">安装被做成一句话的事：把 GitHub 仓库地址发给 AI 客户端，让它克隆、装依赖、起服务，验收标准就是浏览器能打开展示台。右下是等效的手动命令，愿意自己敲也一样。服务只监听本机，想公开分享走隧道加管理后台的门禁。客户端不限 WorkBuddy，ZCode / DeepSeek Harness / Codex 同样可用（页上不展开，被问再答）。</aside>
 </section>
 
-<section class="slide" id="s03" data-title="最佳实践 · AI 代你写 deck" data-rail="上手">
+<section class="slide" id="s04" data-title="最佳实践 · AI 代你写 deck" data-rail="上手">
   
 
   <header class="head">
-    <p class="kicker">02 / BEST PRACTICE</p>
+    <p class="kicker">03 / 上手 · AI 代工</p>
     <h1 class="title">一句话需求，<em>AI 全程代工</em></h1>
     <p class="sub">这套《使用说明》本身就是这么做的：一个随手写的 Word，拖进 AI 客户端，右边就长出了你现在看的 deck。</p>
   </header>
@@ -2326,58 +2471,86 @@ python3 tools/serve_deck.py
       </div>
     </div>
 
-    <p class="bridge reveal" style="--d:460ms">客户端不限 WorkBuddy，<strong>ZCode / DeepSeek Harness / Codex</strong> 同样适用；这套说明也是这么生成的；想手动执行每一步，下一屏有<strong>完整命令清单</strong>。</p>
+    <p class="bridge reveal" style="--d:460ms">客户端不限 WorkBuddy，<strong>ZCode / DeepSeek Harness / Codex</strong> 同样适用；这套说明也是这么生成的。手上有现成 PPTX？下一屏看它怎么进来。</p>
   </div>
 
-  <aside class="notes">这是我自己的最佳实践，图上三步就是生成眼前这套说明的真实过程：左边是随手写的 Word 素材，文字加截图、不管排版；把它拖进 WorkBuddy，附一句话说明——屏数、slug、验收标准；右边 AI 调用本仓库工具链生成了你现在看的这套 deck。客户端不限 WorkBuddy，ZCode、DeepSeek Harness、Codex 都可以。关键：素材别管排版、委托说清验收、人只审效果。</aside>
+  <aside class="notes">这是我自己的最佳实践，图上三步就是生成眼前这套说明的真实过程：左边是随手写的 Word 素材，文字加截图、不管排版；把它拖进 WorkBuddy，附一句话说明——屏数、slug、验收标准；右边 AI 调用本仓库工具链生成了你现在看的这套 deck。想手动跑全流程：git clone → pip install → node build.mjs → serve_deck，完整命令见第 3 屏备注与 README 快速开始。客户端不限 WorkBuddy，ZCode、DeepSeek Harness、Codex 都可以。关键：素材别管排版、委托说清验收、人只审效果。</aside>
 </section>
 
-<section class="slide" id="s04" data-title="快速开始" data-rail="上手" data-arch="chain">
+<section class="slide" id="s05" data-title="PPTX 导入 · 两条路径" data-rail="导入" data-arch="board">
+  
   <header class="head reveal" style="--d:40ms">
-    <p class="kicker">03 / QUICKSTART</p>
-    <h1 class="title">五分钟，<em>跑通全流程</em></h1>
+    <p class="kicker">04 / 上手 · IMPORT</p>
+    <h1 class="title">外部 PPTX，<em>一条流水线</em>进展示台</h1>
   </header>
 
   <div class="body">
-    <div class="ax-chain">
-      <div class="ax-chain__node reveal" style="--d:80ms">
-        <p class="ax-chain__no">01</p>
-        <h3 class="ax-chain__h">装依赖</h3>
-        <p class="ax-chain__p"><code>git clone … &amp;&amp; cd deckstage</code><br><code>pip install -r requirements.txt</code></p>
-        <p class="ax-chain__out">产出：仓库与工具链就绪</p>
+    <ul class="list" style="max-width: 1080px; margin-top: 0;">
+      <li class="list__item reveal" style="--d:60ms"><i class="list__dot"></i>
+        <p class="list__txt"><b>入口</b>　展示台右上角「＋ 导入 PPTX」四步向导（体检 → 选项 → SSE 实时进度 → 入库）；CLI 同款能力：<code>import_pptx.py</code>，可先 <code>--dry-run</code> 只体检不动手</p></li>
+      <li class="list__item reveal" style="--d:150ms"><i class="list__dot"></i>
+        <p class="list__txt"><b>保真与边界</b>　每屏 = 原稿整页图 + 按 PDF 坐标补的可检索文字，视觉零偏差；导入 API 仅限本机（Host 守卫），改字要回源 PPTX 重导</p></li>
+    </ul>
+
+    <div class="ax-board" style="margin-top: 30px;">
+      <div class="ax-board__cell reveal" style="--d:230ms">
+        <p class="ax-board__num"><span data-count="6">6</span></p>
+        <p class="ax-board__k">个阶段全自动</p>
+        <p class="ax-board__d">体检 → 预修 → 渲染 → 补字 → 组装 → 入库</p>
       </div>
-      <div class="ax-chain__node reveal" style="--d:180ms">
-        <p class="ax-chain__no">02</p>
-        <h3 class="ax-chain__h">拼示例</h3>
-        <p class="ax-chain__p"><code>node build.mjs --src src-sample --deck sample-deck</code></p>
-        <p class="ax-chain__out">产出：decks/sample-deck/</p>
+      <div class="ax-board__cell reveal" style="--d:330ms">
+        <p class="ax-board__num"><span data-count="4">4</span></p>
+        <p class="ax-board__k">步 UI 向导</p>
+        <p class="ax-board__d">与 CLI 同一条流水线，进度实时可见</p>
       </div>
-      <div class="ax-chain__node reveal" style="--d:280ms">
-        <p class="ax-chain__no">03</p>
-        <h3 class="ax-chain__h">起服务</h3>
-        <p class="ax-chain__p"><code>python3 tools/serve_deck.py</code></p>
-        <p class="ax-chain__out">产出：127.0.0.1:8899 展示台</p>
-      </div>
-      <div class="ax-chain__node reveal" style="--d:380ms">
-        <p class="ax-chain__no">04</p>
-        <h3 class="ax-chain__h">日常改</h3>
-        <p class="ax-chain__p">改 <code>slides/*.html</code>，重跑 build.mjs</p>
-        <p class="ax-chain__out">产出：刷新浏览器即放映</p>
+      <div class="ax-board__cell reveal" style="--d:430ms">
+        <p class="ax-board__num ax-board__num--accent">1600<i class="ax-board__unit">×</i>900</p>
+        <p class="ax-board__k">逐页渲染分辨率</p>
+        <p class="ax-board__d">源分辨率固定，与设计坐标 1:1</p>
       </div>
     </div>
 
-    <div class="ax-bottom reveal" style="--d:500ms">
-      <p class="ax-note">缩略图与浏览器质检使用 Playwright Chromium。可运行 <code>python3 -m playwright install chromium</code> 安装。PPTX 导入需要 LibreOffice。</p>
-      <p class="bridge" style="margin-top:16px">服务起来后，先鸟瞰这套系统的<strong>四层能力</strong>。</p>
+    <p class="source reveal" style="--d:530ms">口径：六阶段按 import_pptx.py 流水线计；单文件 ≤300MB、仅限本机。</p>
+
+    <p class="bridge reveal" style="--d:600ms">导入是单向快照；日常更新走<strong>源码创作</strong>——想自己改，下一屏看怎么抄骨架。</p>
+  </div>
+
+  <aside class="notes">两条导入路径：UI 向导与 CLI。六阶段里最关键的是补字层——LibreOffice 漏画的文字按原坐标补回来，可检索可复制。注意导入 API 只在本机开放，公网隧道一律 403。
+  口径与折算（页上不展开，被问再答）：1600×900 为 LibreOffice 渲染的固定源分辨率，与设计坐标 1:1；六阶段 = 体检 → 预修 → 渲染 → 补字 → 组装 → 入库；渲染底图相当于每页一张 1:1 设计稿。</aside>
+</section>
+
+<section class="slide" id="s06" data-title="创作 · 抄一个骨架" data-rail="创作" data-arch="contrast">
+  <header class="head reveal" style="--d:40ms">
+    <p class="kicker">05 / 上手 · 骨架</p>
+    <h1 class="title">想自己动手，<em>抄一个骨架</em>就行</h1>
+  </header>
+
+  <div class="body">
+    <div class="ax-contrast">
+      <div class="ax-contrast__panel ax-contrast__panel--bad reveal" style="--d:80ms">
+        <p class="ax-contrast__k"><span>反例</span><span>从零开始</span></p>
+        <p class="ax-contrast__q">对 AI 说「帮我做个 PPT」，然后自己在空白页里硬调字号和颜色。</p>
+        <p class="ax-contrast__note">出来的是空壳模板：标题是名词、颜色写死、换一套配色就漏。</p>
+      </div>
+      <div class="ax-contrast__panel ax-contrast__panel--good reveal" style="--d:220ms">
+        <p class="ax-contrast__k"><span>正例</span><span>给 AI 指骨架</span></p>
+        <p class="ax-contrast__q">「骨架用 14（因果链桥）；每屏标题写成一句结论；数字经得起追问；讲稿写进备注。」</p>
+        <p class="ax-contrast__note">17 个骨架在画廊 deck 逐屏可抄；施工图先定断言与承接，门禁 P0 不过不能上线。</p>
+      </div>
+    </div>
+
+    <div class="ax-bottom reveal" style="--d:420ms">
+      <p class="insight">所以不用学排版：挑骨架、给断言，剩下的 AI 补齐。</p>
+      <p class="bridge" style="margin-top:16px">三条路都通了？下一屏鸟瞰整套系统的<strong>四层能力</strong>。</p>
     </div>
   </div>
 
-  <aside class="notes">五分钟上手：装 python 依赖，拼装示例 deck，起本地服务。导入是可选项，需要 LibreOffice。日常创作只跑 build.mjs 就够，刷新浏览器即见。</aside>
+    <aside class="notes">三条上手路径里，这条给想亲自控制的人：页面就是一屏一个 HTML 文件，不用从零设计——先在画廊 deck（archetypes）里挑骨架，把骨架号、断言、验收标准发给 AI，代工完成后跑 python3 tools/check_slides.py 自查溢出与截断。施工图（plan.json）先写全册主张与每页断言、承接、追问，构建按它校验并自动把骨架注入页面；--no-frame / --no-hierarchy 是应急通道，别当习惯。颜色只用 tokens.css 变量，换主题才不会漏。</aside>
 </section>
 
-<section class="slide" id="s05" data-title="系统总览" data-rail="概览" data-arch="arch">
+<section class="slide" id="s07" data-title="系统总览" data-rail="概览" data-arch="arch">
   <header class="head reveal" style="--d:40ms">
-    <p class="kicker">04 / OVERVIEW</p>
+    <p class="kicker">06 / 总览 · OVERVIEW</p>
     <h1 class="title">四个能力，<em>一条流水线</em></h1>
   </header>
 
@@ -2389,8 +2562,9 @@ python3 tools/serve_deck.py
           <div class="ax-arch__body">
             <div class="ax-arch__chips">
               <span class="ax-arch__chip">一屏一个 HTML</span>
+              <span class="ax-arch__chip">17 骨架可抄</span>
+              <span class="ax-arch__chip">施工图先定断言</span>
               <span class="ax-arch__chip">tokens.css 配色</span>
-              <span class="ax-arch__chip">reveal 动效</span>
             </div>
             <p class="ax-arch__d">源文件即真源：改 HTML 重跑 build，浏览器外无构建。</p>
           </div>
@@ -2444,9 +2618,9 @@ python3 tools/serve_deck.py
   <aside class="notes">四层能力：创作是写 HTML 源文件；放映是引擎负责的浏览器体验；导入导出解决与 PowerPoint 的双向流通；管理后台面向公开分享时的运营。数据流一行：源文件拼装成单文件 deck，本地服务起展示台，浏览器点开即放映。</aside>
 </section>
 
-<section class="slide" id="s06" data-title="放映操作 · 键盘与鼠标" data-rail="放映" data-arch="toc">
+<section class="slide" id="s08" data-title="放映操作 · 键盘与鼠标" data-rail="放映" data-arch="toc">
   <header class="head reveal" style="--d:40ms">
-    <p class="kicker">05 / PRESENTING</p>
+    <p class="kicker">07 / 放映 · PRESENTING</p>
     <h1 class="title">放映，<em>全在指尖</em></h1>
   </header>
 
@@ -2500,9 +2674,9 @@ python3 tools/serve_deck.py
   <aside class="notes">放映操作按键盘、指针、通用三类归组。引擎键：方向键空格翻页，G 总览、N 备注、F 全屏、R 画幅、S 留边、H 回展示台、Esc 逐层退出。所有按键在任何焦点位置都生效；总览 / 备注打开时依然生效。</aside>
 </section>
 
-<section class="slide" id="s07" data-title="配色主题 · 七套预设" data-rail="放映">
+<section class="slide" id="s09" data-title="配色主题 · 七套预设" data-rail="放映">
   <header class="head">
-    <p class="kicker">06 / THEMES</p>
+    <p class="kicker">08 / 配色 · THEMES</p>
     <h1 class="title">七套配色，<em>一键切换</em></h1>
   </header>
 
@@ -2548,91 +2722,16 @@ python3 tools/serve_deck.py
       <li class="list__item reveal" style="--d:670ms"><i class="list__dot"></i>
         <p class="list__txt">每套 deck 各自记忆；原理是覆盖 <code>tokens.css</code> 变量——写死颜色的元素不受影响</p></li>
     </ul>
+
+    <p class="bridge reveal" style="--d:740ms">配色定了，下一屏看怎么<strong>交付出去</strong>：可编辑 PPTX 与质检。</p>
   </div>
 
   <aside class="notes">配色主题由本地服务注入，七套预设覆盖同一套 tokens 变量。C 键循环或右下角配色按钮点选。想让自己的 deck 完整支持主题，创作时只用变量、不写死颜色。</aside>
 </section>
 
-<section class="slide" id="s08" data-title="创作规范 · 亲手写一屏" data-rail="创作" data-arch="contrast">
-  <header class="head reveal" style="--d:40ms">
-    <p class="kicker">07 / AUTHORING</p>
-    <h1 class="title">一屏 = <em>一个 HTML 文件</em></h1>
-  </header>
-
-  <div class="body">
-    <div class="ax-contrast">
-      <div class="ax-contrast__panel ax-contrast__panel--bad reveal" style="--d:80ms">
-        <p class="ax-contrast__k"><span>反例</span><span>换主题就漏</span></p>
-        <p class="ax-contrast__q">标题写「概述」；颜色写死 <code>#1E5B47</code>；一屏塞 400 字正文。</p>
-        <p class="ax-contrast__note">名词标题立不住观点；配色主题整套失效；放映时溢出截断。</p>
-      </div>
-      <div class="ax-contrast__panel ax-contrast__panel--good reveal" style="--d:220ms">
-        <p class="ax-contrast__k"><span>正例</span><span>左边这屏的源码</span></p>
-        <pre style="margin:0; padding: 12px 16px; border-radius: 10px; background: var(--dark-2); font: 12px/1.8 var(--font-mono); color: rgba(247,243,234,.85); white-space: pre-wrap;">&lt;section class="slide" data-arch="contrast"
-         data-title="…" data-rail="创作"&gt;
-  &lt;h1 class="title"&gt;一屏 =
-    &lt;em&gt;一个 HTML 文件&lt;/em&gt;&lt;/h1&gt;
-  &lt;div class="body"&gt; … &lt;/div&gt;
-  &lt;aside class="notes"&gt;演讲备注&lt;/aside&gt;
-&lt;/section&gt;</pre>
-        <p class="ax-contrast__note">data-rail 分章、data-title 进度条悬停可见、aside.notes 备注不占画面；颜色只用 tokens.css 变量。</p>
-      </div>
-    </div>
-
-    <div class="ax-bottom reveal" style="--d:420ms">
-      <p class="insight">所以规范就两条：标题是一句能被反驳的话，颜色只用变量。</p>
-      <p class="bridge" style="margin-top:16px">写完跑 <code>python3 tools/check_slides.py</code> 自查溢出——下一屏看外部 PPTX 怎么进来。</p>
-    </div>
-  </div>
-
-  <aside class="notes">创作模型：一屏一个文件放 slides 目录，类名体系见 docs/AUTHORING.md。正例面板就是本屏的真实源码（节选）。最关键的两条：高度预算不要超、颜色只用变量——其余规范都从这里推出来。</aside>
-</section>
-
-<section class="slide" id="s09" data-title="PPTX 导入 · 两条路径" data-rail="导入" data-arch="board">
-  
-  <header class="head reveal" style="--d:40ms">
-    <p class="kicker">08 / IMPORT</p>
-    <h1 class="title">外部 PPTX，<em>一条流水线</em>进展示台</h1>
-  </header>
-
-  <div class="body">
-    <ul class="list" style="max-width: 1080px; margin-top: 0;">
-      <li class="list__item reveal" style="--d:60ms"><i class="list__dot"></i>
-        <p class="list__txt"><b>入口</b>　展示台右上角「＋ 导入 PPTX」四步向导（体检 → 选项 → SSE 实时进度 → 入库）；CLI 同款能力：<code>import_pptx.py</code>，可先 <code>--dry-run</code> 只体检不动手</p></li>
-      <li class="list__item reveal" style="--d:150ms"><i class="list__dot"></i>
-        <p class="list__txt"><b>保真与边界</b>　每屏 = 原稿整页图 + 按 PDF 坐标补的可检索文字，视觉零偏差；导入 API 仅限本机（Host 守卫），改字要回源 PPTX 重导</p></li>
-    </ul>
-
-    <div class="ax-board" style="margin-top: 30px;">
-      <div class="ax-board__cell reveal" style="--d:230ms">
-        <p class="ax-board__num"><span data-count="6">6</span></p>
-        <p class="ax-board__k">个阶段全自动</p>
-        <p class="ax-board__d">体检 → 预修 → 渲染 → 补字 → 组装 → 入库</p>
-      </div>
-      <div class="ax-board__cell reveal" style="--d:330ms">
-        <p class="ax-board__num"><span data-count="4">4</span></p>
-        <p class="ax-board__k">步 UI 向导</p>
-        <p class="ax-board__d">与 CLI 同一条流水线，进度实时可见</p>
-      </div>
-      <div class="ax-board__cell reveal" style="--d:430ms">
-        <p class="ax-board__num ax-board__num--accent">1600<i class="ax-board__unit">×</i>900</p>
-        <p class="ax-board__k">逐页渲染分辨率</p>
-        <p class="ax-board__d">源分辨率固定，与设计坐标 1:1</p>
-      </div>
-    </div>
-
-    <p class="source reveal" style="--d:530ms">口径：六阶段按 import_pptx.py 流水线计；单文件 ≤300MB、仅限本机。</p>
-
-    <p class="bridge reveal" style="--d:600ms">导入是单向快照；日常更新走<strong>源码创作</strong>，也可以随时导出回 PPTX。</p>
-  </div>
-
-  <aside class="notes">两条导入路径：UI 向导与 CLI。六阶段里最关键的是补字层——LibreOffice 漏画的文字按原坐标补回来，可检索可复制。注意导入 API 只在本机开放，公网隧道一律 403。
-  口径与折算（页上不展开，被问再答）：1600×900 为 LibreOffice 渲染的固定源分辨率，与设计坐标 1:1；六阶段 = 体检 → 预修 → 渲染 → 补字 → 组装 → 入库；渲染底图相当于每页一张 1:1 设计稿。</aside>
-</section>
-
 <section class="slide" id="s10" data-title="导出与质检" data-rail="质检" data-arch="chain">
   <header class="head reveal" style="--d:40ms">
-    <p class="kicker">09 / EXPORT &amp; QA</p>
+    <p class="kicker">09 / 交付 · EXPORT &amp; QA</p>
     <h1 class="title">能放出去，也<em>能带回来</em></h1>
   </header>
 
@@ -2675,7 +2774,7 @@ python3 tools/serve_deck.py
 
 <section class="slide" id="s11" data-title="管理后台 /admin" data-rail="管理">
   <header class="head">
-    <p class="kicker">10 / ADMIN</p>
+    <p class="kicker">10 / 管理 · ADMIN</p>
     <h1 class="title">管理后台：<em>/admin</em> 一站管理</h1>
   </header>
 
@@ -4873,6 +4972,14 @@ python3 tools/serve_deck.py
     if (hasDecorativeFilter(cs)) return;
     var box = toDesign(rect, ctx);
     if (box.w < 2 || box.h < 2) return;
+    // 图片没加载出来时量到的框可能是错的（1×1 占位符会按正方形量）：作者写了 width/height
+    // 就按它恢复原图比例，宁可框高差几像素，也不要把照片拉扁。图片已加载时不改——DOM 上的框
+    // 就是读者看到的框，object-fit: cover / contain 本来就会让显示比例不等于原图比例。
+    var loaded = el.complete && el.naturalWidth > 0;
+    var aw = parseFloat(el.getAttribute('width') || ''), ah = parseFloat(el.getAttribute('height') || '');
+    if (!loaded && aw > 0 && ah > 0 && Math.abs((aw / ah) - (box.w / box.h)) > 0.01) {
+      box.h = r2(box.w * ah / aw);
+    }
 
     // 懒加载的图片此时 src 还是 1×1 占位，真实地址在 data-src
     var src = el.getAttribute('data-src') || el.currentSrc || el.getAttribute('src') || '';
@@ -5018,6 +5125,10 @@ python3 tools/serve_deck.py
       var clone = svgEl.cloneNode(true);
       inlineSvgComputedStyles(svgEl, clone);
       if (!clone.getAttribute('xmlns')) clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+      // 只带 viewBox 的 SVG 没有固有尺寸：按 2× 设计尺寸补 width/height，
+      // 否则栅格化会落到浏览器默认 300×150（方图会被放大 2–3 倍发虚）。
+      if (!clone.getAttribute('width')) clone.setAttribute('width', String(Math.max(1, Math.round(rect.width * 2))));
+      if (!clone.getAttribute('height')) clone.setAttribute('height', String(Math.max(1, Math.round(rect.height * 2))));
       // 文本单独作为可编辑文本框输出，栅格化时去掉，避免重影
       var ts = clone.querySelectorAll('text');
       for (var i = 0; i < ts.length; i++) {
@@ -5572,6 +5683,24 @@ python3 tools/serve_deck.py
     } catch (e) { /* CustomEvent 不可用时忽略 */ }
   }
 
+  function waitForSlideImages(slideEls) {
+    var imgs = [];
+    for (var i = 0; i < slideEls.length; i++) {
+      var list = slideEls[i].querySelectorAll('img');
+      for (var k = 0; k < list.length; k++) imgs.push(list[k]);
+    }
+    return Promise.all(imgs.map(function (img) {
+      if (img.complete && img.naturalWidth) return Promise.resolve();
+      return new Promise(function (res) {
+        var done = false;
+        var finish = function () { if (!done) { done = true; clearTimeout(t); res(); } };
+        var t = setTimeout(finish, 4000);
+        img.addEventListener('load', finish, { once: true });
+        img.addEventListener('error', finish, { once: true });
+      });
+    }));
+  }
+
   async function deckExportPptx(options) {
     var opts = options || {};
     var c = cfg();
@@ -5592,6 +5721,12 @@ python3 tools/serve_deck.py
       setStatus('measuring', { total: slideEls.length });
 
       _blockedImages = 0;
+      // 懒加载屏：先把真实图片水合回来并等它们加载完，否则量到的是 1×1 占位符的尺寸
+      // （方图会被按正方形量，导出后整张照片被拉扁）。
+      if (global.__deckHydrate) {
+        try { global.__deckHydrate(0, slideEls.length); } catch (e) { /* 旧 deck 没有该钩子 */ }
+      }
+      await waitForSlideImages(slideEls);
       var restoreExportMode = enterExportMode();
       var models;
       try {
