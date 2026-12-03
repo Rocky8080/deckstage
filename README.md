@@ -29,7 +29,7 @@ PPTX export. Chinese UI, zero frontend build dependencies. License: Apache-2.0.
 
 `build.mjs` 使用 Node 标准库拼装，通过 Python 运行写作检查和缩略图工具。浏览器端依赖随仓库提供。
 
-v1.8.2 的变更详见 [发布日志](CHANGELOG.md#182---2026-12-01)。
+v1.8.3 的变更详见 [发布日志](CHANGELOG.md#183---2026-12-03)。
 
 ## 二、快速开始
 
@@ -139,7 +139,8 @@ tools/                     全部工具链（见 docs/IMPORT.md、docs/ADMIN.md�
   projection_audit.py        放映窗口中的主体占比及显示字号检查
   theme_contrast.py          六套预设配色下的逐主题文字对比度检查
   layout_audit.py            页面骨架覆盖与重复检查（版式多样性）
-  export_audit.py            PPTX 背景与页数核验
+  export_audit.py            实际 PPTX 导出验收入口（默认完整结构核对）
+  export_fidelity_audit.py   DOM ↔ OOXML 细节核对、实际渲染与逐页对照报告
 capabilities/              写作 / 结构 / 视觉检查规则、提示词、17 个页面骨架（design-quality/archetypes）
 docs/                      AUTHORING / DECK_SPEC / IMPORT / ADMIN / DESIGN / PPTX
 vendor/                    pptxgen.bundle.js（MIT，落盘锁定）
@@ -158,6 +159,9 @@ python3 tools/test_admin_order.py                    # 后台首页排序 API（
 python3 tools/test_admin_ui.py                       # 后台排序面板交互（无头 Chromium）
 python3 tools/test_library_columns.py                # 首页 2/3/4 列切换（无头 Chromium）
 python3 tools/test_projection_audit.py              # 放映字号与版心占比回归
+python3 tools/test_pptx_rules.py                    # 真实PPTX：边框、细线、透明度与绘制顺序
+python3 tools/test_pptx_text_details.py             # 真实PPTX：混排间距、flex前缀与备注
+python3 tools/test_export_audit.py                  # 验收失败时禁止交付旧缓存PPTX
 python3 tools/frame.py audit "src-sample/slides/*.html"
 python3 tools/hierarchy.py audit "src-sample/slides/*.html"
 
@@ -168,7 +172,7 @@ python3 tools/design_audit.py --index decks/sample-deck/index.html --ratio 4:3
 python3 tools/projection_audit.py --index decks/sample-deck/index.html --warn-only
 python3 tools/theme_contrast.py --index decks/sample-deck/index.html --warn-only
 python3 tools/layout_audit.py --index decks/sample-deck/index.html
-python3 tools/export_audit.py --index decks/sample-deck/index.html
+python3 tools/export_audit.py --index decks/sample-deck/index.html --render-pptx
 ```
 
 `theme_contrast.py` 检查 `C` 键切换的六套预设主题；默认配色仍由 `design_audit.py` 检查。

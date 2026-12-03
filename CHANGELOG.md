@@ -4,6 +4,22 @@
 [语义化版本](https://semver.org/lang/zh-CN/)。deck 引擎与工具链整体作为版本单元，
 deck 内容（`decks/<slug>/`）不在版本范围内。
 
+## [1.8.3] - 2026-12-03
+
+### 修复
+
+- 可编辑 PPTX 保留透明背景元素的四边边框、纯边框伪元素与 1px 细色条，消除默认白色描边盖住分割线的问题。
+- 按网页实际位置保留行内间距、flex 短线后的文字起点、中英文与连字符混排、数字基线及起始全角标点压缩；拆分文字仍可编辑。
+- 网页直接导出原生讲稿备注，保留页脚透明度和重复圆点纸纹；不再依赖交付后补写备注。低透明度 RGB 颜色直接解析，避免像素回读导致描边与文字偏色。
+- 完整验收失败时不再将报告目录的旧 PPTX 复制到交付路径。报告统一以 UTF-8 写入，补齐 Python 3.9 规范与 PyMuPDF 最低依赖版本。
+- 匿名示例安装页在 4:3 下收紧列表行距与间距，避免过渡句压住页脚。
+
+### 新增
+
+- `export_fidelity_audit.py` 用独立 DOM 与实际 OOXML 核对边框、细线、文字、图片及备注；可选 LibreOffice 渲染和 PDF 字形基线、混排起点验收，生成逐页对照与覆盖边界说明。
+- `export_audit.py` 默认执行完整验收，旧背景快速检查保留为 `--background-only`。交付与回归要求写入使用说明、匿名示例及 agent 规则。
+- 匿名真实导出回归覆盖 31 项绘制、顺序/纸纹检查、18 项文字细节，以及验收失败不得覆盖交付文件的回归。
+
 ## [1.8.2] - 2026-12-01
 
 ### 修复
@@ -368,6 +384,7 @@ deck 内容（`decks/<slug>/`）不在版本范围内。
 - 质检：`check_slides.py` 溢出/截断/重叠体检、`test_deck.py` 放映交互自测。
 - 匿名示例 deck（`sample-deck`）与文档（AUTHORING / DECK_SPEC / IMPORT）。
 
+[1.8.3]: https://github.com/Rocky8080/deckstage/compare/v1.8.2...v1.8.3
 [1.8.2]: https://github.com/Rocky8080/deckstage/compare/v1.8.1...v1.8.2
 [1.8.1]: https://github.com/Rocky8080/deckstage/compare/v1.8.0...v1.8.1
 [1.8.0]: https://github.com/Rocky8080/deckstage/compare/v1.7.1...v1.8.0

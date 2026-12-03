@@ -123,10 +123,20 @@ python3 tools/layout_audit.py --index decks/<slug>/index.html
 
 ```bash
 python3 tools/check_pptx_bg.py 导出.pptx --expect F8F4EC
-python3 tools/export_audit.py --index decks/<slug>/index.html
+python3 tools/export_audit.py --index decks/<slug>/index.html --render-pptx --out exports/<slug>.pptx
 ```
 
-`export_audit.py` 是端到端门禁：无头导出一份真实 PPTX，逐页比对 DOM 背景、`<p:bg>` 和页数，任何不一致退出 1。
+`export_audit.py` 默认调用完整验收：无头导出真实 PPTX，用独立 DOM 测量与实际 OOXML 核对页数、背景、四边边框、细色条、文字内容/可明确匹配的样式和横向位置、图片范围、讲稿备注，任何结构不一致退出 1。`--background-only` 只做背景快速排查，不能代替交付验收。
+
+交付前必须打开报告目录里的 `comparison.html`，逐页检查网页与 PPTX 实际渲染的细线、字体/换行、间距、图像清晰度与对齐，并记录人工复核结论。结构 PASS 不等于像素一致；LibreOffice 渲染也不能代替目标 PowerPoint/WPS 的最终兼容确认。未安装渲染器时必须明确记录缺少实际渲染验证，不能宣称已完成视觉验收。
+
+修改导出器还必须运行以下真实 PPTX 回归用例；不得用导出器内部模型作为验收真值：
+
+```bash
+python3 tools/test_pptx_rules.py
+python3 tools/test_pptx_text_details.py
+python3 tools/test_export_audit.py
+```
 
 含 inline SVG 的页面（弧线、环形图、线稿）额外检查：不能出现黑色实心楔形、透明 SVG 周围的白底框。`docs/PPTX.md` 记录了 `fill:none` 与 `data:image/svg+xml` 两个已知陷阱。多行标题/结语还要检查导出后标题行数是否正确、末行是否压住下一块文字。
 
