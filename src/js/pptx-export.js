@@ -14,9 +14,10 @@
  * 渲染规则（DOM -> 原生 PPT）
  *   · 文本叶子节点（不含块级子元素） -> 一个文本框；字体/字号/颜色/粗细/对齐/行距取自 computed style
  *   · <img> 与 CSS background-image   -> 图片；object-fit:cover 用 canvas 预裁剪，保持不拉伸
- *   · 纯色/圆角卡片底                  -> 圆角矩形（backgroundColor，跳过 transparent/渐变/blur）
+ *   · 纯色/圆角卡片底及独立 CSS 边框    -> 原生形状/线条，保留 1px 细线与透明度
  *   · .slide 背景色/渐变               -> slide.background
- *   · 跳过：blur/滤镜、纯装饰渐变、opacity<0.08、display:none、visibility:hidden
+ *   · 重复圆点纸纹                     -> 透明 PNG 装饰层；aside.notes -> 原生讲稿备注
+ *   · 跳过：blur/滤镜、不支持的装饰渐变、opacity<0.08、display:none、visibility:hidden
  *
  * 可配置：window.DECK_EXPORT_CONFIG = { fileName, slideSelector, scriptPath, fontMap, ... }
  */
@@ -83,6 +84,7 @@
     fontMap: Object.assign({}, FONT_MAP_MAC, EXPORT_PLATFORM === 'windows' ? FONT_MAP_WIN : {}),
     fallbackFont: 'Microsoft YaHei',
     minShapeArea: 600,            // 小于该面积(设计px²)的色块不导出
+    nativeLineDescenderRatio: 0.2, // 显式 DrawingML 行距的基线校准；以实际 LO 渲染回归验证，可按目标阅读器覆盖
     minRuleLen: 16,               // 细线/分隔线最短长度
     thinRuleMax: 4,               // 细线最大厚度
     bigGradientAreaRatio: 0.4,    // 渐变面积 > 幻灯片 40% 时栅格化成图片层
@@ -138,6 +140,19 @@
   var _cvs = null, _ctx = null, _colorCache = Object.create(null);
 
   function cssColorToRGBA(str) {
+    // computed style 的 RGB 不经过 canvas 像素回读；低 alpha 的预乘/反预乘会
+    // 把原始 RGB 通道量化偏色（如 rgba(20,32,27,.086) -> 23,35,23）。
+    var rgb = /^rgba?\((.*)\)$/i.exec(String(str || '').trim());
+    if (rgb) {
+      var values = rgb[1].trim().split(/[\s,/]+/).filter(Boolean);
+      if ((values.length === 3 || values.length === 4) && values.every(function (v) { return /^[+-]?[\d.]+%?$/.test(v); })) {
+        var channels = values.slice(0, 3).map(function (v) {
+          return clamp(parseFloat(v) * (/%$/.test(v) ? 255 / 100 : 1), 0, 255);
+        });
+        var alpha = values.length === 4 ? parseFloat(values[3]) * (/%$/.test(values[3]) ? 0.01 : 1) : 1;
+        return { r: channels[0], g: channels[1], b: channels[2], a: clamp(alpha, 0, 1) };
+      }
+    }
     if (!_cvs) {
       _cvs = document.createElement('canvas');
       _cvs.width = 1; _cvs.height = 1;
@@ -818,15 +833,23 @@
 
     var background = await resolveSlideBackground(slideEl, ctx);
 
+    // .slide 自身不走 walk，但纸面纹理等伪元素仍是实际画面的一部分。
+    var slideStyle = getComputedStyle(slideEl);
+    emitPseudoElement(slideEl, slideStyle, ctx, '::before');
+
     var kids = slideEl.children;
     for (var i = 0; i < kids.length; i++) {
       await walk(kids[i], ctx, 1);
     }
+    emitPseudoElement(slideEl, slideStyle, ctx, '::after');
     restoreVisible();
 
     return {
       index: index,
       title: slideEl.getAttribute('data-title') || slideEl.id || ('Slide ' + (index + 1)),
+      notes: [].map.call(slideEl.querySelectorAll('aside.notes'), function (el) {
+        return (el.textContent || '').trim();
+      }).filter(Boolean).join('\n\n'),
       background: background,
       items: ctx.items,
       warnings: warnings
@@ -931,12 +954,16 @@
     // 3) 图片/替元素
     if (el.tagName === 'IMG') {
       await emitImgElement(el, cs, ctx, rect);
+      emitCssBorders(cs, ctx, rect, 'image-border');
       return;
     }
     if (isReplaced(el)) {
       if (el.tagName === 'SVG' || el.tagName === 'svg') await emitInlineSvg(el, ctx, rect);
+      emitCssBorders(cs, ctx, rect, 'replaced-border');
       return;
     }
+
+    emitCssBorders(cs, ctx, rect, 'border');
 
     // 4) 文本块
     if (isTextBlock(el)) {
@@ -1011,6 +1038,7 @@
       };
       emitTextItem(el, cs, ctx, box, {
         runs: [{ text: txt, style: style, styleKey: styleKey(style) }],
+        baseline: rect.top + fontBoxAscent(cs, txt),
         forceLeft: true,
         forceNoWrap: true
       });
@@ -1018,7 +1046,7 @@
   }
 
   /**
-   * 伪元素装饰（只处理纯色 background-color 的简单情况）
+   * 伪元素装饰（纯色背景和独立边框）
    *  - position:absolute -> 用 left/right/top/bottom + 实际 width/height 反推
    *  - flex item        -> ::before 贴内容左、::after 贴内容右，垂直按 align-items
    */
@@ -1033,8 +1061,15 @@
     if (isFinite(op) && op < 0.05) return;
 
     var bg = parseColor(ps.backgroundColor);
-    if (!bg || bg.a < 0.05) return;          // 渐变/图片伪元素跳过（如纸张网点纹理）
+    var hasBg = bg && bg.a >= 0.05;
+    var hasTexture = /radial-gradient/i.test(ps.backgroundImage || '');
+    if (!hasBg && !hasTexture && !cssBorders(ps, ctx).length) return;
     var w = cssPx(ps.width), h = cssPx(ps.height);
+    // computed width/height 默认是 content box，纯 border-top 伪元素的内容高度可为 0。
+    if (ps.boxSizing !== 'border-box') {
+      w += cssPx(ps.paddingLeft) + cssPx(ps.paddingRight) + cssPx(ps.borderLeftWidth) + cssPx(ps.borderRightWidth);
+      h += cssPx(ps.paddingTop) + cssPx(ps.paddingBottom) + cssPx(ps.borderTopWidth) + cssPx(ps.borderBottomWidth);
+    }
     if (w < 0.5 || h < 0.5) return;
 
     var r = el.getBoundingClientRect();
@@ -1075,15 +1110,119 @@
       cssPx(ps.borderTopLeftRadius), cssPx(ps.borderTopRightRadius),
       cssPx(ps.borderBottomRightRadius), cssPx(ps.borderBottomLeftRadius)
     );
-    ctx.items.push({
+    if (hasBg) ctx.items.push({
       kind: 'shape',
       shape: radius >= 1 ? 'roundRect' : 'rect',
       box: box,
       fill: bg.hex,
-      fillAlpha: bg.a,
+      fillAlpha: bg.a * (isFinite(op) ? op : 1) * effectiveOpacity(el, ctx),
       rectRadius: Math.min(radius, Math.min(box.w, box.h) / 2) * PX_TO_IN,
       line: null,
       name: which.replace('::', 'pseudo-')
+    });
+    if (hasTexture) {
+      var texture = rasterizeDotTexture(ps, w, h, (isFinite(op) ? op : 1) * effectiveOpacity(el, ctx));
+      if (texture) ctx.items.push({ kind: 'image', box: box,
+        data: texture, name: which.replace('::', 'pseudo-texture-') });
+      else ctx.warnings.push('未支持的伪元素径向背景：' + which);
+    }
+    emitCssBorders(ps, ctx, boxRect, which.replace('::', 'pseudo-') + '-border');
+  }
+
+  // 保留 CSS 的重复网点纸纹；仅纹理栅格化，正文、边框仍为原生可编辑对象。
+  function rasterizeDotTexture(cs, w, h, opacity) {
+    var match = /^radial-gradient\((.*)\)$/i.exec(cs.backgroundImage || '');
+    if (!match || cs.backgroundRepeat !== 'repeat') return null;
+    var parts = splitTopLevel(match[1], ',');
+    if (parts.length !== 3) return null;
+    var center = /^circle at ([\d.]+)px ([\d.]+)px$/.exec(parts[0].trim());
+    var stop = /^(.*?)\s+([\d.]+)px$/.exec(parts[1].trim());
+    var end = /^(.*?)\s+0(?:px|%)?$/.exec(parts[2].trim());
+    var color = stop && cssColorToRGBA(stop[1]);
+    var clear = end && cssColorToRGBA(end[1]);
+    var size = cs.backgroundSize.trim().split(/\s+/);
+    if (!center || !color || !clear || clear.a !== 0 || size.length !== 2 ||
+        !size.every(function (v) { return /^[\d.]+px$/.test(v); }) ||
+        !/^(0% 0%|0px 0px)$/.test(cs.backgroundPosition)) return null;
+    var tileW = cssPx(size[0]), tileH = cssPx(size[1]), radius = parseFloat(stop[2]);
+    if (tileW <= 0 || tileH <= 0 || radius <= 0) return null;
+    var cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(w)); cv.height = Math.max(1, Math.round(h));
+    var painter = cv.getContext('2d');
+    // 每个 tile 独立剪裁，等同 CSS background-repeat 在 tile 边缘的行为。
+    painter.fillStyle = 'rgba(' + color.r + ',' + color.g + ',' + color.b + ',' + color.a * opacity + ')';
+    for (var y = 0; y < h; y += tileH) for (var x = 0; x < w; x += tileW) {
+      painter.save(); painter.beginPath(); painter.rect(x, y, tileW, tileH); painter.clip();
+      painter.beginPath(); painter.arc(x + parseFloat(center[1]), y + parseFloat(center[2]), radius, 0, Math.PI * 2);
+      painter.fill(); painter.restore();
+    }
+    return cv.toDataURL('image/png').replace(/^data:/, '');
+  }
+
+  function effectiveOpacity(el, ctx) {
+    var opacity = 1;
+    for (var node = el; node && node !== ctx.slideEl; node = node.parentElement) {
+      var value = parseFloat(getComputedStyle(node).opacity);
+      if (isFinite(value)) opacity *= value;
+    }
+    return opacity;
+  }
+
+  // 边框是独立的绘制内容，不能依赖 background-color 或色块面积门限。
+  function cssBorders(cs, ctx) {
+    var out = [];
+    ['Top', 'Right', 'Bottom', 'Left'].forEach(function (side) {
+      var width = cssPx(cs['border' + side + 'Width']);
+      var style = cs['border' + side + 'Style'];
+      var color = parseColor(cs['border' + side + 'Color']);
+      if (width <= 0 || !/^(solid|dashed|dotted|double)$/.test(style) || !color || color.a < 0.04) return;
+      out.push({
+        side: side, style: style, color: color.hex, alpha: color.a,
+        width: width * ((side === 'Top' || side === 'Bottom') ? ctx.ky : ctx.kx)
+      });
+    });
+    return out;
+  }
+
+  function emitCssBorders(cs, ctx, rect, name) {
+    if (hasDecorativeFilter(cs)) return;
+    var borders = cssBorders(cs, ctx);
+    if (!borders.length) return;
+    var box = toDesign(rect, ctx);
+    var first = borders[0];
+    var uniform = borders.length === 4 && first.style !== 'double' && borders.every(function (b) {
+      return Math.abs(b.width - first.width) < 0.01 && b.style === first.style &&
+        b.color === first.color && Math.abs(b.alpha - first.alpha) < 0.001;
+    });
+    function lineStyle(b, width) {
+      return {
+        color: b.color, alpha: b.alpha, width: r2(width * PX_TO_PT),
+        dash: b.style === 'dashed' ? 'dash' : (b.style === 'dotted' ? 'sysDot' : 'solid')
+      };
+    }
+    if (uniform && box.w > first.width && box.h > first.width) {
+      var inset = first.width / 2;
+      var radius = Math.max(0, cornerRadiusOf(cs) - inset);
+      ctx.items.push({
+        kind: 'shape', shape: radius >= 1 ? 'roundRect' : 'rect',
+        box: { x: box.x + inset, y: box.y + inset, w: box.w - first.width, h: box.h - first.width },
+        fill: null, rectRadius: radius * PX_TO_IN,
+        line: lineStyle(first, first.width), name: name + '-outline'
+      });
+      return;
+    }
+    borders.forEach(function (b) {
+      var widths = b.style === 'double' ? [b.width / 3, b.width / 3] : [b.width];
+      widths.forEach(function (width, index) {
+        var inset = b.style === 'double' ? (index ? b.width * 5 / 6 : b.width / 6) : b.width / 2;
+        var edge;
+        if (b.side === 'Top') edge = { x: box.x, y: box.y + inset, w: box.w, h: 0 };
+        else if (b.side === 'Bottom') edge = { x: box.x, y: box.y + box.h - inset, w: box.w, h: 0 };
+        else if (b.side === 'Left') edge = { x: box.x + inset, y: box.y, w: 0, h: box.h };
+        else edge = { x: box.x + box.w - inset, y: box.y, w: 0, h: box.h };
+        ctx.items.push({ kind: 'shape', shape: 'line', box: edge, fill: null,
+          line: lineStyle(b, width), name: name + '-' + b.side.toLowerCase() });
+      });
     });
   }
 
@@ -1135,8 +1274,7 @@
     if (!isThin && !isDot && area < ctx.c.minShapeArea) return;
 
     // 与父级背景同色 + 无圆角无边框 -> 视觉冗余，跳过
-    var borderW = cssPx(cs.borderTopWidth);
-    var hasBorder = borderW > 0.4 && /solid|dashed|dotted|double/.test(cs.borderTopStyle);
+    var hasBorder = cssBorders(cs, ctx).length > 0;
     if (!isThin && !isDot && radius < 1 && !hasBorder && bgColor.a > 0.98) {
       var back = effectiveBackdrop(el, ctx);
       if (back && back.hex === bgColor.hex) return;
@@ -1156,15 +1294,11 @@
       shape: shape,
       box: box,
       fill: bgColor.hex,
-      fillAlpha: bgColor.a,
+      fillAlpha: bgColor.a * effectiveOpacity(el, ctx),
       rectRadius: rectRadius,
       line: null,
       name: (el.className && typeof el.className === 'string' ? el.className.split(/\s+/)[0] : el.tagName)
     };
-    if (hasBorder) {
-      var bc = parseColor(cs.borderTopColor) || { hex: '000000', a: 1 };
-      item.line = { color: bc.hex, width: r2(borderW * PX_TO_PT), alpha: bc.a };
-    }
     ctx.items.push(item);
   }
 
@@ -1409,32 +1543,133 @@
       var k = kids[i];
       var cs = getComputedStyle(k);
       if (isHidden(cs)) continue;
-      emitPseudoElement(k, cs, ctx, '::before');
-      emitPseudoElement(k, cs, ctx, '::after');
       var bgc = parseColor(cs.backgroundColor);
-      if (!bgc || bgc.a < 0.05) continue;
-      if (isReplaced(k)) continue;
       var r = k.getBoundingClientRect();
-      if (r.width < 2 || r.height < 2) continue;
-      var box = toDesign(r, ctx);
-      var radius = cornerRadiusOf(cs);
-      ctx.items.push({
+      if (bgc && bgc.a >= 0.05 && !isReplaced(k) && r.width >= 2 && r.height >= 2) {
+        var box = toDesign(r, ctx);
+        var radius = cornerRadiusOf(cs);
+        ctx.items.push({
         kind: 'shape',
         shape: radius >= 1 ? 'roundRect' : 'rect',
         box: box,
         fill: bgc.hex,
-        fillAlpha: bgc.a,
+        fillAlpha: bgc.a * effectiveOpacity(k, ctx),
         rectRadius: Math.min(radius, Math.min(box.w, box.h) / 2) * PX_TO_IN,
         line: null,
         name: 'inline-bg'
-      });
+        });
+      }
+      emitPseudoElement(k, cs, ctx, '::before');
+      emitPseudoElement(k, cs, ctx, '::after');
+      emitCssBorders(cs, ctx, r, 'inline-border');
     }
   }
 
   async function emitTextBlock(el, cs, ctx, rect) {
     emitInlineDecorations(el, ctx);
+    if (emitPositionedInlineText(el, ctx)) return;
     var box = contentBox(el, cs);
     emitTextItem(el, cs, ctx, box, { allowInlineKids: true });
+  }
+
+  // Rich text runs 没有 CSS inline margin/padding；这类块按浏览器实际字形位置拆框。
+  // 逐 grapheme 测量并按可视行归组，避免自然换行或 <br> 后重复输出整段文字。
+  function emitPositionedInlineText(root, ctx) {
+    var inlineKids = root.querySelectorAll('*');
+    var needsPositioning = /flex|grid/.test(getComputedStyle(root).display) ||
+      /[\u3400-\u9fff\uf900-\ufaff]/.test(root.textContent) && /[\x21-\x7e\u2010-\u2015]/.test(root.textContent) ||
+      /[（〔【《〈「『“‘]/.test(root.textContent);
+    for (var i = 0; i < inlineKids.length; i++) {
+      var ks = getComputedStyle(inlineKids[i]);
+      if (!isHidden(ks) && DISPLAY_INLINE.test(ks.display) &&
+          [ks.marginLeft, ks.marginRight, ks.paddingLeft, ks.paddingRight].some(function (v) {
+            return Math.abs(cssPx(v)) > 0.05;
+          })) {
+        needsPositioning = true;
+        break;
+      }
+    }
+    if (!needsPositioning) return false;
+    var fragments = [];
+    var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    var range = document.createRange();
+    var segmenter = global.Intl && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+    var node;
+    while ((node = walker.nextNode())) {
+      var parent = node.parentElement;
+      var cs = getComputedStyle(parent);
+      if (isHidden(cs) || (parseFloat(cs.opacity) || 0) < 0.08) continue;
+      var style = runStyleOf(parent, cs, ctx.c);
+      if (!style) continue;
+      var value = node.nodeValue || '';
+      var pieces = segmenter ? Array.from(segmenter.segment(value), function (part) { return part.segment; }) : Array.from(value);
+      var offset = 0, current = null;
+      for (var p = 0; p < pieces.length; p++) {
+        var piece = pieces[p];
+        range.setStart(node, offset);
+        offset += piece.length;
+        range.setEnd(node, offset);
+        var r = range.getBoundingClientRect();
+        if (r.width <= 0.05 || r.height <= 0.05) continue;
+        var script = /[\u3400-\u9fff\uf900-\ufaff]/.test(piece) ? 'cjk' : (/[\x21-\x7e\u2010-\u2015]/.test(piece) ? 'latin' : '');
+        // 原生阅读器会在同框中英边界额外插入约 1/4em；CSS Range 已含真实间距。
+        // 以脚本边界分框，既保留可编辑文字，也避免阅读器擅自重排这些间距。
+        if (!current || Math.abs(current.rect.top - r.top) > 0.75 || script && current.script && script !== current.script) {
+          current = { text: '', el: parent, cs: cs, style: style,
+            script: script, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } };
+          // 浏览器会压缩行内起始全角开标点的左半字宽，而原生阅读器仍用完整字身。
+          // 把被压缩的左侧 bearing 还原到框外，后续汉字及括号墨迹才会一起对齐。
+          if (/^[（〔【《〈「『“‘]$/.test(piece)) {
+            fontBoxAscent(cs, piece);
+            var advance = _fontMeasureCanvas.measureText(piece).width + cssPx(cs.letterSpacing);
+            var trim = advance - r.width;
+            if (trim > advance * 0.2) current.rect.left -= trim;
+          }
+          fragments.push(current);
+        }
+        if (script) current.script = script;
+        current.text += piece;
+        current.rect.left = Math.min(current.rect.left, r.left);
+        current.rect.right = Math.max(current.rect.right, r.right);
+        current.rect.bottom = Math.max(current.rect.bottom, r.bottom);
+      }
+    }
+    var emitted = 0;
+    fragments.forEach(function (fragment) {
+      var text = applyTextTransform(fragment.text, fragment.cs.textTransform);
+      if (!text.trim()) return;
+      var r = fragment.rect;
+      emitTextItem(fragment.el, fragment.cs, ctx,
+        { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.right - r.left, height: r.bottom - r.top },
+        { runs: [{ text: text, style: fragment.style, styleKey: styleKey(fragment.style) }],
+          baseline: r.top + fontBoxAscent(fragment.cs, text), forceLeft: true, forceNoWrap: true });
+      emitted++;
+    });
+    return emitted > 0;
+  }
+
+  var _fontMeasureCanvas;
+  function fontBoxAscent(cs, text) {
+    if (!_fontMeasureCanvas) _fontMeasureCanvas = document.createElement('canvas').getContext('2d');
+    _fontMeasureCanvas.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+    var metrics = _fontMeasureCanvas.measureText((text || 'M').trim().slice(0, 32) || 'M');
+    return isFinite(metrics.fontBoundingBoxAscent) ? metrics.fontBoundingBoxAscent : cssPx(cs.fontSize);
+  }
+
+  function firstTextBaseline(el) {
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), node;
+    var range = document.createRange();
+    while ((node = walker.nextNode())) {
+      var value = node.nodeValue || '', offset = value.search(/\S/);
+      if (offset < 0) continue;
+      var cs = getComputedStyle(node.parentElement);
+      if (isHidden(cs)) continue;
+      var first = String.fromCodePoint(value.codePointAt(offset));
+      range.setStart(node, offset); range.setEnd(node, offset + first.length);
+      var rect = range.getBoundingClientRect();
+      if (rect.height > 0) return rect.top + fontBoxAscent(cs, first);
+    }
+    return null;
   }
 
   function emitTextItem(el, cs, ctx, boxRect, opts) {
@@ -1456,6 +1691,21 @@
     var linePx = lh ? lh / PX_TO_PT : fsPx * 1.25;
     var singleLine = text.indexOf('\n') < 0 && box.h <= linePx * 1.5;
     var noWrap = !!opts.forceNoWrap || singleLine;
+
+    // CSS 的 content box/Range 字体框都不是文本基线。以 DOM 实际首基线对齐
+    // 原生首行，避免大数字和小单位导出后错位。该阅读器度量单独可配置；
+    // 结构检查之外仍需保留实际 PPTX 渲染验收。
+    var baseline = opts.baseline !== undefined ? opts.baseline : firstTextBaseline(el);
+    var firstLineFs = 0;
+    for (var f = 0; f < runs.length; f++) {
+      if (runs[f].text.split('\n')[0].length) firstLineFs = Math.max(firstLineFs, runs[f].style._px || fsPx);
+      if (runs[f].text.indexOf('\n') >= 0) break;
+    }
+    firstLineFs = firstLineFs || fsPx;
+    if (baseline !== null && isFinite(baseline)) {
+      var nativeBaseline = lh ? lh / PX_TO_PT - c.nativeLineDescenderRatio * firstLineFs : firstLineFs;
+      box.y = r2((baseline - ctx.rect.top) * ctx.ky - nativeBaseline);
+    }
 
     var pptxRuns = [];
     for (var i = 0; i < runs.length; i++) {
@@ -1506,6 +1756,7 @@
     for (var i = 0; i < models.length; i++) {
       var m = models[i];
       var slide = pptx.addSlide();
+      if (m.notes && typeof slide.addNotes === 'function') slide.addNotes(m.notes);
       // 注意：pptxgenjs 3.x 里 slide.bkgd 会压过 slide.background；
       // 先写 bkgd='FFFFFF' 会让所有页变成白底，纸色/深色页全部失真。
       // 只在没有解析出背景时依赖默认白底，不要显式写 bkgd。
@@ -1551,6 +1802,7 @@
                 fontSize: it.fontSize,
                 color: it.color
               };
+              if (it.lineSpacing) lineOpts.lineSpacing = it.lineSpacing;
               try {
                 slide.addText(textLines[li], lineOpts);
                 stats.texts++;
@@ -1587,6 +1839,7 @@
         } else if (it.kind === 'image') {
           var imgOpts = {
             data: it.data,
+            objectName: it.name || 'image',
             x: it.box.x * PX_TO_IN,
             y: it.box.y * PX_TO_IN,
             w: Math.max(0.02, it.box.w * PX_TO_IN),
@@ -1599,13 +1852,14 @@
             m.warnings.push('图片写入失败：' + e.message);
           }
         } else if (it.kind === 'shape') {
-          var shapeName = it.shape === 'ellipse' ? (SHAPE.ellipse || 'ellipse')
+          var shapeName = it.shape === 'line' ? (SHAPE.line || 'line')
+            : it.shape === 'ellipse' ? (SHAPE.ellipse || 'ellipse')
             : (it.shape === 'roundRect' ? (SHAPE.roundRect || 'roundRect') : (SHAPE.rect || 'rect'));
           var shapeOpts = {
             x: it.box.x * PX_TO_IN,
             y: it.box.y * PX_TO_IN,
-            w: Math.max(0.02, it.box.w * PX_TO_IN),
-            h: Math.max(0.02, it.box.h * PX_TO_IN)
+            w: it.shape === 'line' ? it.box.w * PX_TO_IN : Math.max(0.001, it.box.w * PX_TO_IN),
+            h: it.shape === 'line' ? it.box.h * PX_TO_IN : Math.max(0.001, it.box.h * PX_TO_IN)
           };
           if (it.fill) {
             shapeOpts.fill = it.fillAlpha < 0.995
@@ -1618,8 +1872,10 @@
             shapeOpts.line = it.line.alpha < 0.995
               ? { color: it.line.color, width: Math.max(0.25, it.line.width), transparency: Math.round((1 - it.line.alpha) * 100) }
               : { color: it.line.color, width: Math.max(0.25, it.line.width) };
+            if (it.line.dash) shapeOpts.line.dashType = it.line.dash;
           } else {
-            shapeOpts.line = { color: 'FFFFFF', width: 0 };
+            // width:0 在本地 PptxGenJS 3.x 中会被 ||1 改成 1pt 白边。
+            shapeOpts.line = { type: 'none', color: 'FFFFFF', transparency: 100 };
           }
           if (it.shape === 'roundRect' && it.rectRadius) shapeOpts.rectRadius = it.rectRadius;
           try {
@@ -1868,6 +2124,7 @@
         warnings: warnings,
         widthIn: DESIGN_W * PX_TO_IN,
         heightIn: DESIGN_H * PX_TO_IN,
+        nativeLineDescenderRatio: c.nativeLineDescenderRatio,
         ms: Math.round((global.performance ? performance.now() : Date.now()) - t0)
       };
 
