@@ -107,9 +107,11 @@ def load_themes():
     return [t for t in THEMES if t["id"] and t["vars"]]
 
 
-def palette_css(vars_: dict) -> str:
+def palette_css(tid: str, vars_: dict) -> str:
+    """按真实放映机制注入：html[data-dtheme] 变量块（同 deck_themes.theme_css）。
+    只注入 :root 会让依赖 html[data-dtheme=…] 的修正规则（如 .tag--* 深色文字）失效，测出假阳性。"""
     body = "\n".join(f"  {k}: {v};" for k, v in vars_.items() if isinstance(v, str) and v.startswith("#"))
-    return ":root{\n" + body + "\n}"
+    return f'html[data-dtheme="{tid}"]{{\n' + body + "\n}"
 
 
 def main(argv=None) -> int:
@@ -145,14 +147,16 @@ def main(argv=None) -> int:
             page.goto(f"http://127.0.0.1:{port}/{args.index}?export=1", wait_until="networkidle", timeout=60000)
             page.wait_for_timeout(600)
             for t in themes:
-                page.evaluate("() => document.querySelectorAll('style[data-theme-audit]').forEach(e => e.remove())")
+                page.evaluate("() => { document.querySelectorAll('style[data-theme-audit]').forEach(e => e.remove());"
+                              " document.documentElement.removeAttribute('data-dtheme'); }")
                 page.evaluate(
-                    """(css) => {
+                    """([css, tid]) => {
+                        document.documentElement.setAttribute('data-dtheme', tid);
                         const s = document.createElement('style');
                         s.dataset.themeAudit = '1';
                         s.textContent = css;
                         document.head.appendChild(s);
-                    }""", palette_css(t["vars"]))
+                    }""", [palette_css(t["id"], t["vars"]), t["id"]])
                 page.wait_for_timeout(180)
                 report[t["id"]] = page.evaluate(COLLECT_JS)
             browser.close()
