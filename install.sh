@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# DeckStage 一键安装：依赖 + 写作、结构与设计能力（因果链 / 价值链 + 观点层级 + 设计质量）
+# DeckStage 一键安装：依赖 + 写作、结构、插图与设计能力（因果链 / 价值链 + 观点层级 + 插图 + 设计质量）
 #
 #   ./install.sh                      # 装依赖 + 把技能装进本机所有 AI 客户端 + 自检
 #   ./install.sh --no-deps            # 只装技能与规则（依赖已就绪时）
@@ -34,7 +34,7 @@ done
 say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 
 if [ "$CHECK_ONLY" = "1" ]; then
-  say "1/1 写作、结构与设计能力自检"
+  say "1/1 写作、结构、插图与设计能力自检"
   python3 tools/install_capability.py ${AGENT_ARGS[@]+"${AGENT_ARGS[@]}"} --check
   exit $?
 fi
@@ -52,7 +52,7 @@ else
   python3 -m playwright install chromium
 fi
 
-say "3/3 写作、结构与设计能力 → AI 客户端（因果链 / 价值链 + 观点层级 + 设计质量）"
+say "3/3 写作、结构、插图与设计能力 → AI 客户端（因果链 / 价值链 + 观点层级 + 插图 + 设计质量）"
 python3 tools/install_capability.py ${AGENT_ARGS[@]+"${AGENT_ARGS[@]}"} --all || echo "  ⚠ 有客户端没装全，下面的自检会指出缺什么；修好后重跑即可。"
 echo
 python3 tools/install_capability.py ${AGENT_ARGS[@]+"${AGENT_ARGS[@]}"} --check

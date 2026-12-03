@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""install_capability.py — 把「观点层级」「因果链 / 价值链」「设计质量」三套能力装进本机所有 AI 客户端
+"""install_capability.py — 把本仓库的能力包装进本机所有 AI 客户端（当前四套：因果链 / 价值链 · 观点层级 · 插图 · 设计质量）
 
 装的东西：
   1. 技能        <客户端>/skills/<name>/（SKILL.md 与它引用的文件）
@@ -17,7 +17,7 @@
   装了新客户端后重跑一次即可补装；也可手动指定 --agents。
 
 用法：
-  python3 tools/install_capability.py --check                 # 只体检，按客户端列出三套能力缺什么、哪个是旧版本
+  python3 tools/install_capability.py --check                 # 只体检，按客户端列出各套能力缺什么、哪个是旧版本
   python3 tools/install_capability.py --all                   # 技能 + 用户级规则 + 工作区规则
   python3 tools/install_capability.py --user                  # 只装用户级（技能 + 规则）
   python3 tools/install_capability.py --agents codex,zcode    # 只装指定客户端
@@ -559,7 +559,7 @@ def check(agents: list[dict], skipped: list[dict], ws: Path, explicit: bool) -> 
         print("  将 ~/.local/bin 加到 PATH 后可直接调用 frame")
     ok &= linked
 
-    print("\n结论：" + ("已装全，各客户端都能用到这三套技能" if ok
+    print("\n结论：" + (f"已装全，各客户端都能用到这 {len(CAPABILITIES)} 套技能" if ok
                        else "没装全：跑 python3 tools/install_capability.py --all"))
     return 0 if ok else 1
 
